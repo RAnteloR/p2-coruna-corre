@@ -104,6 +104,13 @@ Detalles de la implementación (`src/ligazon.py`):
 - **Prefijo:** la clave de persona empieza por `D:` si es un dorsal y por `N:` si es un
   nombre (`D:123`, `N:MARIA NUNEZ`), de modo que un dorsal y un nombre nunca producen la
   misma clave.
+- **Inscritos cruzados solo por nombre:** si el nombre coincide con la lista de inscritos pero el
+  dorsal de esa carrera no, se usa el dorsal de la lista, para que sigan siendo la misma persona
+  en todas las carreras.
+- **Clave repetida en una carrera:** nadie corre dos veces la misma prueba, así que si una misma
+  clave sale más de una vez en una carrera son personas distintas. Cada una recibe un código propio,
+  ligado a esa carrera, y no se une con otras carreras. Por eso `participaciones.csv` tiene como
+  máximo una fila por `codigo_persona` y `carrera_id`.
 - **Clave secreta:** se lee de la variable de entorno `CHAVE`, definida en un fichero `.env`
   que no se incluye en el repositorio. No aparece en el código. Los códigos solo son
   reproducibles con la misma clave.
