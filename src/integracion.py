@@ -149,8 +149,9 @@ def contar_casos_dudosos(tabla: pd.DataFrame) -> dict:
       seguros: dos personas tomadas como una, por ejemplo homónimos o un nombre genérico).
       Se separan en asignar_codigos() y no se pueden seguir entre carreras.
     - mismo_codigo_en_una_carrera: comprobación; tras asignar_codigos() debe ser 0.
-    - nombres_con_otro_orden: pares de códigos distintos cuyos nombres tienen las mismas palabras
-      en distinto orden. Son posibles FALSOS NEGATIVOS (la misma persona tomada como dos).
+    - conjuntos_de_palabras_con_varios_codigos: conjuntos de palabras (sin importar el orden) que
+      aparecen con más de un código, por ejemplo "Eva Ruiz" y "Ruiz Eva". Son posibles FALSOS
+      NEGATIVOS (la misma persona tomada como dos).
     - tipo_cruce: recuento de cómo se cruzó cada fila con la lista de inscritos.
     """
     repetidas = tabla.duplicated(subset=["codigo_persona", "carrera_id"], keep=False)
