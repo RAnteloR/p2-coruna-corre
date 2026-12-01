@@ -143,3 +143,7 @@ def test_limpiar_carrera_fila_sin_categoria():
     assert pd.isna(limpia.loc[2, "sexo"])
     assert pd.isna(limpia.loc[2, "posto_categoria"])
     assert limpia.loc[2, "tempo_marca"] == "imposible"     # más de 10 h
+
+def test_limpiar_carrera_con_prefijo_de_edicion_saca_el_orden():
+    limpia = limpiar_carrera(_carrera_inventada(), "ed2025_carrera_03", distancia_m=6395)
+    assert (limpia["orden"] == 3).all()

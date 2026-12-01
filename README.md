@@ -72,6 +72,15 @@ html = descargar("https://corunacorre.com/gl/web/resultado/evento-3210")  # byte
    nome, apelidos, posto_sexo, posto_categoria, tempo`) y guarda la comprobación de filas en
    `docs/comprobacion_filas.csv`.
 
+### Edición anterior y comparación (`src/comparacion.py`, O3, issue #11)
+
+`notebooks/A_03_edicion_anterior.ipynb` descarga la edición 2025 (`edicion-58`, enlace «2025» del histórico
+de `/web/resultado/`) con el **mismo scraper**: `descubrir_carreras(url_edicion, prefijo="ed2025_")`, sin duplicar
+código (el prefijo evita pisar los ficheros de 2026 en `raw/` e `interim/`: `ed2025_carrera_01.csv`…). El formato
+de la web no ha cambiado. La edición 2025 tiene 7 carreras (la comparación usa las 6 comunes). La comprobación de
+filas está en `docs/comprobacion_filas_ed2025.csv`. Se limpia con `limpiar_carrera` y se liga por **nombre normalizado**
+con el mismo HMAC y la misma `CHAVE` (el dorsal no se conserva entre ediciones). Las salidas solo tienen recuentos.
+
 ## Legalidad y protección de datos
 
 ### 1. Revisión de `robots.txt` y condiciones técnicas de las fuentes
