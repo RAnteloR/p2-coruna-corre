@@ -76,9 +76,13 @@ Una fila por carrera.
 | `fecha` | fecha (`AAAA-MM-DD`) | Día en que se corrió (de `datos/externos/distancias.csv`). |
 | `distancia_km` | número | Distancia en kilómetros: es `distancia_m` de `distancias.csv` dividida entre 1000. Vacía en la carrera sin regulamento publicado. |
 | `n_participantes` | entero | Número de filas de esa carrera en `participaciones.csv`. |
+| `temp_media` | número (`°C`) | Temperatura media diaria en A Coruña (`datos/externos/meteo.csv`). |
+| `temp_max` | número (`°C`) | Temperatura máxima diaria en A Coruña (`datos/externos/meteo.csv`). |
+| `precip_mm` | número (`mm`) | Precipitación acumulada diaria en A Coruña (`datos/externos/meteo.csv`). |
+| `temp_salida` | número (`°C`) | Temperatura a la hora de salida de la carrera (`20:00` en `carrera_01`; `10:00` en el resto). |
+| `precip_salida_mm` | número (`mm`) | Precipitación a la hora de salida de la carrera (`20:00` en `carrera_01`; `10:00` en el resto). |
 
-Con la parte opcional O1 (meteorología), esta tabla incorpora además la temperatura y la
-precipitación del día de cada carrera.
+Las columnas meteorológicas se incorporan automáticamente en `tabla_carreiras()` (`src/integracion.py`) a partir de `datos/externos/meteo.csv` (parte opcional O1).
 
 ## 4. Clave de persona
 
@@ -104,6 +108,13 @@ Detalles de la implementación (`src/ligazon.py`):
 - **Prefijo:** la clave de persona empieza por `D:` si es un dorsal y por `N:` si es un
   nombre (`D:123`, `N:MARIA NUNEZ`), de modo que un dorsal y un nombre nunca producen la
   misma clave.
+- **Inscritos cruzados solo por nombre:** si el nombre coincide con la lista de inscritos pero el
+  dorsal de esa carrera no, se usa el dorsal de la lista, para que sigan siendo la misma persona
+  en todas las carreras.
+- **Clave repetida en una carrera:** nadie corre dos veces la misma prueba, así que si una misma
+  clave sale más de una vez en una carrera son personas distintas. Cada una recibe un código propio,
+  ligado a esa carrera, y no se une con otras carreras. Por eso `participaciones.csv` tiene como
+  máximo una fila por `codigo_persona` y `carrera_id`.
 - **Clave secreta:** se lee de la variable de entorno `CHAVE`, definida en un fichero `.env`
   que no se incluye en el repositorio. No aparece en el código. Los códigos solo son
   reproducibles con la misma clave.

@@ -9,7 +9,7 @@ Cada persona numera sus notebooks anteponiendo su letra asignada (A, B, C, D) pa
 - C (ilensf): C_01_ligazon_hmac.ipynb, C_02_analisis_p1_p2.ipynb, C_03_opcional_san_silvestre.ipynb
 - D (carlosOvies-dev): D_01_inscritos_cruce.ipynb, D_02_analisis_p3_p4.ipynb, D_03_entregas.ipynb, D_04_opcional_meteorologia.ipynb
 
-(Nota: los notebooks iniciales 01_descarga.ipynb y 02_carreras.ipynb corresponden a la Persona A).
+(Nota: los notebooks iniciales se llamaron 01_descarga.ipynb y 02_carreras.ipynb; ahora son A_01 y A_02, de la Persona A).
 
 ## 2. Regla estricta de privacidad en notebooks
 Nunca se puede mostrar en la salida de una celda ningún nombre (nome, apelidos) ni dorsal. Antes de hacer .head(), .sample() o mostrar cualquier DataFrame de interim/, es obligatorio pasar la tabla por quitar_identificadores():

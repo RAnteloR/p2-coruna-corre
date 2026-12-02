@@ -43,7 +43,7 @@ Las rutas de datos y la lectura de la clave están en `src/config.py`
 ### Descarga común (`src/obtencion.py`)
 
 La función está en un módulo `.py` y no dentro de un notebook para que **todos los notebooks
-importen la misma**, sin copiarla. `notebooks/01_descarga.ipynb` explica cómo funciona y la prueba.
+importen la misma**, sin copiarla. `notebooks/A_01_descarga.ipynb` explica cómo funciona y la prueba.
 
 Todas las peticiones pasan por `descargar(url, destino=None)`:
 
@@ -61,7 +61,7 @@ html = descargar("https://corunacorre.com/gl/web/resultado/evento-3210")  # byte
 
 ### Carreras reales (`src/carreras.py`, HITO 1)
 
-`notebooks/02_carreras.ipynb` ejecuta los tres pasos y solo muestra recuentos:
+`notebooks/A_02_carreras.ipynb` ejecuta los tres pasos y solo muestra recuentos:
 
 1. `descubrir_carreras()`: parte de `/web/resultado/` y sigue **Edición Actual → Por evento →
    carrera → categorías**. La Absoluta se busca por el texto del enlace y se excluye la
@@ -71,6 +71,15 @@ html = descargar("https://corunacorre.com/gl/web/resultado/evento-3210")  # byte
 3. `construir_todas()`: crea `datos/interim/carrera_XX.csv` (columnas crudas `posto, dorsal,
    nome, apelidos, posto_sexo, posto_categoria, tempo`) y guarda la comprobación de filas en
    `docs/comprobacion_filas.csv`.
+
+### Edición anterior y comparación (`src/comparacion.py`, O3, issue #11)
+
+`notebooks/A_04_opcional_edicion_anterior.ipynb` descarga la edición 2025 (`edicion-58`, enlace «2025» del histórico
+de `/web/resultado/`) con el **mismo scraper**: `descubrir_carreras(url_edicion, prefijo="ed2025_")`, sin duplicar
+código (el prefijo evita pisar los ficheros de 2026 en `raw/` e `interim/`: `ed2025_carrera_01.csv`…). El formato
+de la web no ha cambiado. La edición 2025 tiene 7 carreras (la comparación usa las 6 comunes). La comprobación de
+filas está en `docs/comprobacion_filas_ed2025.csv`. Se limpia con `limpiar_carrera` y se liga por **nombre normalizado**
+con el mismo HMAC y la misma `CHAVE` (el dorsal no se conserva entre ediciones). Las salidas solo tienen recuentos.
 
 ## Legalidad y protección de datos
 
@@ -115,7 +124,12 @@ _Pendiente._
 
 ## Partes opcionales
 
-_Pendiente._
+### O1 · Meteorología (`src/meteorologia.py`, `notebooks/D_04_opcional_meteorologia.ipynb`)
+
+- **Fichero de datos:** `datos/externos/meteo.csv` (`fecha`, `temp_media`, `temp_max`, `precip_mm`, `temp_salida`, `precip_salida_mm`).
+- **Fuente:** API histórica de **Open-Meteo** (`https://archive-api.open-meteo.com/v1/archive`, licencia CC BY 4.0) para las coordenadas de A Coruña (`43.3713, -8.3960`, zona horaria `Europe/Madrid`). Open-Meteo ofrece datos de un **modelo de reanálisis meteorológico** (no lecturas directas de una estación física concreta).
+- **Fecha de descarga:** `02/12/2026` (con caché local en `datos/raw/meteo/open_meteo_coruna.json`).
+- **Integración:** `tabla_carreiras()` en `src/integracion.py` une automáticamente `datos/externos/meteo.csv` por fecha al generar `datos/clean/carreiras.csv`.
 
 ## Presentación
 
