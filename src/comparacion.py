@@ -189,3 +189,16 @@ def resumen_evolucion(pares: pd.DataFrame) -> pd.DataFrame:
         mediana_diferencia_s=("diferencia_s", "median"),
         pct_mejoran=("diferencia_s", lambda d: round(100 * (d < 0).mean(), 1)),
     )
+
+
+def cociente_tiempos(pares: pd.DataFrame) -> pd.DataFrame:
+    """Por carrera: cociente tiempo actual / tiempo anterior de la misma persona (p25, mediana, p75).
+
+    Sirve para detectar un cambio de recorrido: si la distancia cambia, a casi todo el mundo se
+    le multiplica el tiempo por el mismo factor (cociente alto y con poca dispersión); si solo
+    hay variación normal, el cociente queda en torno a 1.
+    """
+    cociente = pares["tempo_actual"] / pares["tempo_anterior"]
+    tabla = cociente.groupby(pares["orden"]).quantile([0.25, 0.5, 0.75]).unstack()
+    tabla.columns = ["cociente_p25", "cociente_mediano", "cociente_p75"]
+    return tabla.round(3)

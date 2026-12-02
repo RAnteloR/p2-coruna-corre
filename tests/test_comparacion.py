@@ -64,6 +64,19 @@ def test_evolucion_de_tiempos(tmp_path):
     assert res.loc[1, "pares"] == 2 and res.loc[1, "pct_mejoran"] == 50.0
 
 
+def test_cociente_tiempos_detecta_cambio_de_distancia():
+    # Carrera 1 sin cambios; carrera 6 con un 20 % más de distancia para todos
+    pares = pd.DataFrame({
+        "orden": [1, 1, 1, 6, 6, 6],
+        "tempo_anterior": [1800, 1500, 2400, 1500, 1800, 2100],
+        "tempo_actual": [1800, 1500, 2400, 1800, 2160, 2520],
+    })
+    tabla = cmp.cociente_tiempos(pares)
+    assert tabla.loc[1, "cociente_mediano"] == 1.0
+    assert tabla.loc[6, "cociente_mediano"] == 1.2
+    assert tabla.loc[6, "cociente_p25"] == tabla.loc[6, "cociente_p75"] == 1.2
+
+
 def test_participacion_por_sexo(tmp_path):
     a, b = _ediciones(tmp_path)
     t = cmp.participacion_por_grupo(pd.concat([a, b]), "sexo")
