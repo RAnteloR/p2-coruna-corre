@@ -23,6 +23,7 @@ repositorio**: los datos con nombres solo existen en local (`datos/raw/` e `inte
 |---|---|---|---|
 | Resultados de las carreras (edición 2026) | <https://corunacorre.com/gl/web/resultado/> | 01/12/2026 | Una tabla por carrera (categoría Absoluta) |
 | Lista de inscritos del circuito | <https://corunacorre.com/gl/web/inscripcion/listado/> | 25/11/2026 | Distinguir inscritos de corredores por proba |
+| Clasificación del circuito (opcional O4) | <https://corunacorre.com/es/web/resultado/edicion-63/clasificacion/157> | 24/11/2026 | Clasificación general del circuito |
 | Regulamento do Circuíto | <https://ccnorte.com/uploads/eventos/liga-reglamento-69a1a19e9c6f3.pdf> | consultado 18/11/2026 | Puntuación, distancias y cierres de control (`datos/externos/`) |
 | Edición 2025 (opcional O3) | <https://corunacorre.com/gl/web/resultado/> (enlace «2025») | 01/12/2026 | Comparación entre ediciones |
 | Open-Meteo, API histórica (opcional O1) | <https://archive-api.open-meteo.com/v1/archive> | 02/12/2026 | Temperatura y precipitación (CC BY 4.0) |
@@ -129,7 +130,7 @@ html = descargar("https://corunacorre.com/gl/web/resultado/evento-3210")  # byte
 
 1. `descubrir_carreras()`: parte de `/web/resultado/` y sigue **Edición Actual → Por evento →
    carrera → categorías**. La Absoluta se busca por el texto del enlace y se excluye la
-   carrera que aún no se ha corrido (fecha ≥ hoy). Devuelve `carrera_id, orden, fecha, url_absoluta`.
+   carrera que aún no se había corrido en la fecha fija `FECHA_CORTE` (22/11/2026, en `src/config.py`): se excluye toda carrera con fecha ≥ `FECHA_CORTE`. Devuelve `carrera_id, orden, fecha, url_absoluta`.
 2. `descargar_todas()`: pide `?page=1, 2, ...` hasta que no hay filas o enlace «Seguinte» y
    guarda cada página en `datos/raw/<carrera_id>/pagina_N.html` (una segunda ejecución no hace peticiones).
 3. `construir_todas()`: crea `datos/interim/carrera_XX.csv` (columnas crudas `posto, dorsal,
