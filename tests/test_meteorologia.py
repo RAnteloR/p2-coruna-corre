@@ -17,14 +17,23 @@ from src.meteorologia import (
 
 
 def _json_ejemplo() -> bytes:
-    """Devuelve un JSON de Open-Meteo simulado en bytes."""
+    """Devuelve un JSON de Open-Meteo simulado (diario + horario) en bytes."""
     datos = {
         "daily": {
             "time": ["2026-03-14", "2026-03-15", "2026-04-12"],
             "temperature_2m_mean": [10.9, 11.5, 9.6],
             "temperature_2m_max": [12.8, 14.0, 13.4],
             "precipitation_sum": [8.3, 0.0, 2.3],
-        }
+        },
+        "hourly": {
+            "time": [
+                "2026-03-14T10:00",
+                "2026-03-14T20:00",
+                "2026-04-12T10:00",
+            ],
+            "temperature_2m": [10.2, 11.0, 9.8],
+            "precipitation": [1.4, 0.0, 0.2],
+        },
     }
     return json.dumps(datos).encode("utf-8")
 
@@ -35,16 +44,24 @@ def test_construir_url_open_meteo():
     assert "start_date=2026-03-14" in url
     assert "end_date=2026-10-25" in url
     assert "temperature_2m_mean,temperature_2m_max,precipitation_sum" in url
+    assert "hourly=temperature_2m,precipitation" in url
 
 
 def test_parsear_datos_meteo_filtra_y_ordena():
-    # Pedimos las fechas desordenadas y saltandonos el 2026-03-15
-    tabla = parsear_datos_meteo(_json_ejemplo(), ["2026-04-12", "2026-03-14"])
+    horas = {"2026-03-14": "20:00", "2026-04-12": "10:00"}
+    tabla = parsear_datos_meteo(
+        _json_ejemplo(),
+        ["2026-04-12", "2026-03-14"],
+        horas_por_fecha=horas,
+    )
 
     assert list(tabla.columns) == COLUMNAS_METEO
     assert list(tabla["fecha"]) == ["2026-03-14", "2026-04-12"]
     assert tabla.loc[0, "temp_media"] == 10.9
+    assert tabla.loc[0, "temp_salida"] == 11.0
+    assert tabla.loc[0, "precip_salida_mm"] == 0.0
     assert tabla.loc[1, "precip_mm"] == 2.3
+    assert tabla.loc[1, "precip_salida_mm"] == 0.2
 
 
 def test_parsear_datos_meteo_falla_si_falta_fecha():
@@ -61,6 +78,7 @@ def test_construir_meteo_csv_desde_cache(tmp_path):
         {
             "carrera_id": ["carrera_01", "carrera_02"],
             "fecha": ["2026-03-14", "2026-04-12"],
+            "salida": ["20:00", "10:00"],
         }
     ).to_csv(ruta_distancias, index=False)
     ruta_cache.write_bytes(_json_ejemplo())
@@ -74,6 +92,7 @@ def test_construir_meteo_csv_desde_cache(tmp_path):
     assert ruta_salida.exists()
     assert len(tabla) == 2
     assert list(tabla.columns) == COLUMNAS_METEO
+    assert tabla.loc[0, "temp_salida"] == 11.0
 
 
 def test_integrar_meteo_en_carreiras_conserva_filas():
@@ -86,12 +105,17 @@ def test_integrar_meteo_en_carreiras_conserva_filas():
             "n_participantes": [1489, 929],
         }
     )
-    meteo = parsear_datos_meteo(_json_ejemplo(), ["2026-03-14", "2026-04-12"])
+    meteo = parsear_datos_meteo(
+        _json_ejemplo(),
+        ["2026-03-14", "2026-04-12"],
+        horas_por_fecha={"2026-03-14": "20:00", "2026-04-12": "10:00"},
+    )
 
     unida = integrar_meteo_en_carreiras(carreiras, meteo)
 
     assert len(unida) == 2
     assert unida.loc[0, "temp_max"] == 12.8
+    assert unida.loc[0, "precip_salida_mm"] == 0.0
     assert unida.loc[1, "precip_mm"] == 2.3
 
 
@@ -105,7 +129,11 @@ def test_integrar_meteo_no_duplica_columnas_si_se_repite():
             "n_participantes": [1489],
         }
     )
-    meteo = parsear_datos_meteo(_json_ejemplo(), ["2026-03-14"])
+    meteo = parsear_datos_meteo(
+        _json_ejemplo(),
+        ["2026-03-14"],
+        horas_por_fecha={"2026-03-14": "20:00"},
+    )
 
     primera = integrar_meteo_en_carreiras(carreiras, meteo)
     segunda = integrar_meteo_en_carreiras(primera, meteo)

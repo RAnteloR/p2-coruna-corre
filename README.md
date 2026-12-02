@@ -115,7 +115,12 @@ _Pendiente._
 
 ## Partes opcionales
 
-_Pendiente._
+### O1 · Meteorología (`src/meteorologia.py`, `notebooks/D_04_opcional_meteorologia.ipynb`)
+
+- **Fichero de datos:** `datos/externos/meteo.csv` (`fecha`, `temp_media`, `temp_max`, `precip_mm`, `temp_salida`, `precip_salida_mm`).
+- **Fuente:** API histórica de **Open-Meteo** (`https://archive-api.open-meteo.com/v1/archive`, licencia CC BY 4.0) para las coordenadas de A Coruña (`43.3713, -8.3960`, zona horaria `Europe/Madrid`). Open-Meteo ofrece datos de un **modelo de reanálisis meteorológico** (no lecturas directas de una estación física concreta).
+- **Fecha de descarga:** `02/12/2026` (con caché local en `datos/raw/meteo/open_meteo_coruna.json`).
+- **Integración:** `tabla_carreiras()` en `src/integracion.py` une automáticamente `datos/externos/meteo.csv` por fecha al generar `datos/clean/carreiras.csv`.
 
 ## Presentación
 

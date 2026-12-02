@@ -76,9 +76,13 @@ Una fila por carrera.
 | `fecha` | fecha (`AAAA-MM-DD`) | Día en que se corrió (de `datos/externos/distancias.csv`). |
 | `distancia_km` | número | Distancia en kilómetros: es `distancia_m` de `distancias.csv` dividida entre 1000. Vacía en la carrera sin regulamento publicado. |
 | `n_participantes` | entero | Número de filas de esa carrera en `participaciones.csv`. |
+| `temp_media` | número (`°C`) | Temperatura media diaria en A Coruña (`datos/externos/meteo.csv`). |
+| `temp_max` | número (`°C`) | Temperatura máxima diaria en A Coruña (`datos/externos/meteo.csv`). |
+| `precip_mm` | número (`mm`) | Precipitación acumulada diaria en A Coruña (`datos/externos/meteo.csv`). |
+| `temp_salida` | número (`°C`) | Temperatura a la hora de salida de la carrera (`20:00` en `carrera_01`; `10:00` en el resto). |
+| `precip_salida_mm` | número (`mm`) | Precipitación a la hora de salida de la carrera (`20:00` en `carrera_01`; `10:00` en el resto). |
 
-Con la parte opcional O1 (meteorología), esta tabla incorpora además la temperatura y la
-precipitación del día de cada carrera.
+Las columnas meteorológicas se incorporan automáticamente en `tabla_carreiras()` (`src/integracion.py`) a partir de `datos/externos/meteo.csv` (parte opcional O1).
 
 ## 4. Clave de persona
 

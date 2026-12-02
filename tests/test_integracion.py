@@ -154,3 +154,23 @@ def test_tabla_carreiras(dos_carreras, inscritos):
     assert carreiras["n_participantes"].tolist() == [4, 4]
     assert carreiras["distancia_km"].tolist() == [6.625, 6.7]
     assert carreiras["orden"].tolist() == [1, 2]
+
+def test_tabla_carreiras_integra_meteo(dos_carreras, inscritos):
+    con_codigo = asignar_codigos(unir_carreras(dos_carreras, inscritos), dorsal_fiable=False, llave=LLAVE)
+    distancias = pd.DataFrame({
+        "carrera_id": ["carrera_01", "carrera_02"],
+        "fecha": ["2026-03-14", "2026-04-12"],
+        "distancia_m": [6625.0, 6700.0],
+    })
+    meteo = pd.DataFrame({
+        "fecha": ["2026-03-14", "2026-04-12"],
+        "temp_media": [10.9, 9.6],
+        "temp_max": [12.8, 13.4],
+        "precip_mm": [8.3, 2.3],
+        "temp_salida": [11.0, 9.8],
+        "precip_salida_mm": [0.0, 0.2],
+    })
+    carreiras = tabla_carreiras(tabla_participaciones(con_codigo), distancias, meteo=meteo)
+    assert list(carreiras.columns) == COLUMNAS_CARREIRAS
+    assert carreiras["temp_max"].tolist() == [12.8, 13.4]
+    assert carreiras["precip_salida_mm"].tolist() == [0.0, 0.2]
