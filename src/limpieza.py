@@ -96,7 +96,7 @@ def limpiar_carrera(df, carrera_id, distancia_m=None):
 
     return pd.DataFrame({
         "carrera_id": carrera_id,
-        "orden": int(carrera_id.split("_")[1]),        # carrera_03 -> 3
+        "orden": int(carrera_id.split("_")[-1]),       # carrera_03 -> 3 (también ed2025_carrera_03)
         "dorsal": df["dorsal"],
         "nome": df["nome"],
         "apelidos": df["apelidos"],

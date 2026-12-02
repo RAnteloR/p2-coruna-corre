@@ -272,3 +272,10 @@ def test_paginas_ordenadas_numericamente(tmp_path):
         (raw / f"pagina_{n}.html").write_bytes(b"")
     assert [p.name for p in c.paginas_guardadas("carrera_01", tmp_path)] == \
         ["pagina_1.html", "pagina_2.html", "pagina_10.html", "pagina_11.html"]
+
+
+def test_descubrir_carreras_con_prefijo_para_otra_edicion():
+    obtener, _ = _web_falsa()
+    tabla = c.descubrir_carreras(hoy=date(2026, 11, 17), obtener=obtener, verbose=False, prefijo="ed2025_")
+    assert tabla["carrera_id"].iloc[0] == "ed2025_carrera_01"
+    assert list(tabla["orden"]) == [1, 2, 3, 4, 5, 6]

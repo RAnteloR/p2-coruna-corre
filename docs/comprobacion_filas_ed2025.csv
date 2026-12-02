@@ -1,0 +1,8 @@
+carrera_id,orden,fecha,paginas,ultima_pagina_web,filas_por_pagina,filas_ultima_pagina,filas,filas_min_esperadas,filas_max_esperadas,paginas_incompletas,filas_duplicadas,cuadra
+ed2025_carrera_01,1,2025-03-15,63,63,25,12,1562,1551,1575,0,0,True
+ed2025_carrera_02,2,2025-04-06,38,38,25,5,930,926,950,0,0,True
+ed2025_carrera_03,3,2025-05-11,26,26,25,21,646,626,650,0,0,True
+ed2025_carrera_04,4,2025-06-01,32,32,25,23,798,776,800,0,0,True
+ed2025_carrera_05,5,2025-09-14,27,27,25,3,653,651,675,0,0,True
+ed2025_carrera_06,6,2025-10-26,29,29,25,1,701,701,725,0,0,True
+ed2025_carrera_07,7,2025-11-23,23,23,25,17,567,551,575,0,0,True

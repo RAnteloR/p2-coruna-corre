@@ -195,6 +195,7 @@ def descubrir_carreras(
     hoy: date | None = None,
     obtener: Obtener = descargar,
     verbose: bool = True,
+    prefijo: str = "",
 ) -> pd.DataFrame:
     """Devuelve las carreras YA DISPUTADAS de una edición, con la URL de su Absoluta.
 
@@ -202,6 +203,9 @@ def descubrir_carreras(
       se parte de la portada de resultados y se sigue el enlace «Edición Actual».
     - hoy: fecha de referencia para decidir qué carreras ya se corrieron (por defecto, hoy).
     - obtener: función que da los bytes de una URL (en los tests se cambia por una falsa).
+    - prefijo: texto que se antepone a carrera_id (p. ej. "ed2025_" -> ed2025_carrera_01) para que
+      una edición anterior (O3, issue #11) no pise los ficheros de la edición actual en raw/ ni
+      en interim/. Con "" (por defecto) todo queda como siempre.
 
     Una carrera se excluye (y se dice por qué) si:
       * su fecha es hoy o posterior (aún no se ha corrido; normalmente la última), o
@@ -264,7 +268,7 @@ def descubrir_carreras(
     # Orden cronológico (a igual fecha, el de la web).
     tabla = tabla.sort_values("fecha", kind="stable").reset_index(drop=True)
     tabla.insert(0, "orden", range(1, len(tabla) + 1))
-    tabla.insert(0, "carrera_id", [f"carrera_{n:02d}" for n in tabla["orden"]])
+    tabla.insert(0, "carrera_id", [f"{prefijo}carrera_{n:02d}" for n in tabla["orden"]])
     tabla = tabla[["carrera_id", "orden", "fecha", "url_absoluta", "evento_id", "nombre"]]
 
     if verbose:
