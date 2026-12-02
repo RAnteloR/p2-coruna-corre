@@ -17,12 +17,18 @@ import pandas as pd
 
 from src.cruce import clasificar_cruce
 from src.ligazon import clave_persona, codigo_hmac, nombre_completo, normalizar_nombre
+from src.meteorologia import RUTA_METEO_CSV, integrar_meteo_en_carreiras
 
 COLUMNAS_PARTICIPACIONES = [
     "codigo_persona", "carrera_id", "orden", "sexo", "categoria", "posto", "posto_sexo",
     "posto_categoria", "tempo_s", "tempo_marca", "inscrito_circuito",
 ]
-COLUMNAS_CARREIRAS = ["carrera_id", "orden", "fecha", "distancia_km", "n_participantes"]
+
+COLUMNAS_CARREIRAS = [
+    "carrera_id", "orden", "fecha", "distancia_km", "n_participantes",
+    "temp_media", "temp_max", "precip_mm", "temp_salida", "precip_salida_mm",
+]
+
 COLUMNAS_PROHIBIDAS = {"nome", "apelidos", "dorsal", "nombre", "apellidos", "nome_completo"}
 
 
@@ -184,16 +190,28 @@ def tabla_participaciones(tabla: pd.DataFrame) -> pd.DataFrame:
     return final
 
 
-def tabla_carreiras(participaciones: pd.DataFrame, distancias: pd.DataFrame) -> pd.DataFrame:
-    """Devuelve `carreiras.csv`: una fila por carrera.
+def tabla_carreiras(
+    participaciones: pd.DataFrame,
+    distancias: pd.DataFrame,
+    meteo: pd.DataFrame | None = None,
+) -> pd.DataFrame:
+    """Devuelve `carreiras.csv`: una fila por carrera con su meteorología.
 
     `distancias` es datos/externos/distancias.csv (carrera_id, fecha, distancia_m).
+    Si `meteo` es None, lee datos/externos/meteo.csv automáticamente.
     """
     n = participaciones.groupby("carrera_id").size().rename("n_participantes")
     orden = participaciones.groupby("carrera_id")["orden"].first().rename("orden")
     info = distancias.set_index("carrera_id")[["fecha", "distancia_m"]]
     final = pd.concat([orden, info, n], axis=1, join="inner").reset_index()
     final["distancia_km"] = final["distancia_m"] / 1000
-    final = final[COLUMNAS_CARREIRAS].sort_values("orden").reset_index(drop=True)
+
+    if meteo is None and RUTA_METEO_CSV.exists():
+        meteo = pd.read_csv(RUTA_METEO_CSV)
+    if meteo is not None:
+        final = integrar_meteo_en_carreiras(final, meteo)
+
+    columnas = [c for c in COLUMNAS_CARREIRAS if c in final.columns]
+    final = final[columnas].sort_values("orden").reset_index(drop=True)
     assert int(final["n_participantes"].sum()) == len(participaciones)
     return final
