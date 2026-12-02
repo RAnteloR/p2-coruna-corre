@@ -4,9 +4,37 @@ Proyecto de Sistemas de Big Data (UD1): descarga automática y responsable de lo
 del circuito Coruña Corre, limpieza, integración entre carreras, análisis y protección de los
 datos personales según el destinatario.
 
+**Qué hace el proyecto**
+
+1. Descubre y descarga las 6 carreras ya disputadas de la edición 2026 del circuito (más la lista de
+   inscritos), con pausa entre peticiones, User-Agent propio y caché local.
+2. Limpia las tablas, controla su calidad y une las carreras en una sola tabla, sustituyendo a cada
+   persona por un código pseudónimo (HMAC-SHA256 con una clave del grupo).
+3. Responde a las preguntas del enunciado (por ejemplo, inscritos frente a corredores «por proba»).
+4. Prepara las entregas para cada destinatario aplicando la protección de datos que le corresponde.
+5. Partes opcionales: meteorología (O1), edición anterior 2025 (O3).
+
+**Ningún nombre, apellido ni dorsal aparece en las salidas de los notebooks, en las figuras ni en el
+repositorio**: los datos con nombres solo existen en local (`datos/raw/` e `interim/`, ignorados por git).
+
 ## Fuentes
 
-_Pendiente._
+| Fuente | Dirección | Fecha de descarga / consulta | Uso |
+|---|---|---|---|
+| Resultados de las carreras (edición 2026) | <https://corunacorre.com/gl/web/resultado/> | 01/12/2026 | Una tabla por carrera (categoría Absoluta) |
+| Lista de inscritos del circuito | <https://corunacorre.com/gl/web/inscripcion/listado/> | 25/11/2026 | Distinguir inscritos de corredores por proba |
+| Regulamento do Circuíto | <https://ccnorte.com/uploads/eventos/liga-reglamento-69a1a19e9c6f3.pdf> | consultado 18/11/2026 | Puntuación, distancias y cierres de control (`datos/externos/`) |
+| Edición 2025 (opcional O3) | <https://corunacorre.com/gl/web/resultado/> (enlace «2025») | 01/12/2026 | Comparación entre ediciones |
+| Open-Meteo, API histórica (opcional O1) | <https://archive-api.open-meteo.com/v1/archive> | 02/12/2026 | Temperatura y precipitación (CC BY 4.0) |
+
+Los ficheros de `datos/externos/` (`categorias.csv`, `distancias.csv`, `puntuacion.md`) los hemos
+escrito a mano a partir del regulamento; `meteo.csv` ya está en el repositorio y se regenera con
+`python -m src.meteorologia` (hace una petición a Open-Meteo). Si `meteo.csv` existe, C_01 añade la
+meteorología a `carreiras.csv` automáticamente.
+
+La opcional de San Silvestre Coruña (O2) **no está hecha todavía**: aquí solo se comprobó su
+`robots.txt` y sus condiciones legales (ver más abajo). Cuando se haga, se añadirá su fila a esta tabla.
+La parte legal (robots.txt, condiciones de uso y RGPD) está en [Legalidad y protección de datos](#legalidad-y-protección-de-datos).
 
 ## Estructura
 
@@ -14,10 +42,10 @@ _Pendiente._
 datos/
   raw/        páginas descargadas en bytes (no se suben)
   interim/    tablas extraídas que todavía tienen nombres (no se suben)
-  clean/      participacions.csv y carreiras.csv pseudonimizadas (no se suben)
+  clean/      participaciones.csv y carreiras.csv pseudonimizadas (no se suben)
   externos/   ficheros hechos por nosotros o de otras fuentes
 notebooks/    notebooks numerados del pipeline
-src/          código común (config.py, obtencion.py), importado desde los notebooks
+src/          código común (config, obtención, limpieza, integración…), importado desde los notebooks
 tests/        tests de las funciones comunes (sin peticiones reales)
 docs/         contrato de datos, informe de calidad y otra documentación
 output/       entregas para cada destinatario
@@ -26,16 +54,52 @@ presentacion/ presentación en PDF
 
 ## Cómo ejecutarlo
 
-1. Crear y activar el entorno (Python 3.12):
-   ```powershell
-   py -3.12 -m venv .venv
-   .venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
+Requisitos: Python 3.12 o superior (probado también con 3.14), conexión a internet la primera vez
+y la clave `CHAVE` del grupo.
+
+1. **Clonar y entrar en la carpeta**
+   ```bash
+   git clone https://github.com/RAnteloR/p2-coruna-corre.git
+   cd p2-coruna-corre
    ```
-2. Copiar `.env.example` como `.env` y poner la clave `CHAVE` común del grupo
-   (compartida por un canal privado, nunca en el repositorio).
-3. Comprobar que todo funciona: `python -m pytest`
-4. Ejecutar los notebooks de `notebooks/` en orden, con el kernel del `.venv`.
+2. **Crear y activar el entorno e instalar las dependencias**
+   - Windows (PowerShell):
+     ```powershell
+     py -3.12 -m venv .venv
+     .venv\Scripts\Activate.ps1
+     pip install -r requirements.txt
+     ```
+   - Linux / macOS / WSL:
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     pip install -r requirements.txt
+     ```
+3. **Configurar la clave**: copiar `.env.example` como `.env` y rellenar `CHAVE=` con la clave común
+   del grupo (se pide por el canal privado; nunca se sube al repositorio). Sin ella los notebooks C_01 y A_04
+   fallan con el mensaje «Falta CHAVE». **Debe ser la misma clave para todo el grupo**, o los códigos
+   de persona no coincidirán.
+4. **Comprobar la instalación** (sin peticiones reales): `python -m pytest`
+5. **Ejecutar los notebooks de `notebooks/` en este orden**, con el kernel del `.venv`
+   (en VS Code: «Seleccionar kernel» → `.venv`; o `jupyter lab` desde el entorno) y «Run All»:
+
+   | Orden | Notebook | Qué hace | Necesita antes |
+   |---|---|---|---|
+   | 1 | `A_01_descarga.ipynb` | Explica y prueba `descargar()` (opcional, solo demostración) | — |
+   | 2 | `A_02_carreras.ipynb` | Descubre y descarga las 6 carreras → `datos/raw/`, `datos/interim/carrera_XX.csv` | — |
+   | 3 | `D_01_inscritos_cruce.ipynb` | Descarga la lista de inscritos → `datos/interim/inscritos.csv` | 2 |
+   | 4 | `B_01_limpieza_calidad.ipynb` | Perfil de calidad y limpieza → `datos/interim/carrera_XX_limpia.csv` y `docs/perfil_calidad.csv` | 2 |
+   | 5 | `C_01_ligazon.ipynb` | Une las carreras limpias, pseudonimiza → `datos/clean/participaciones.csv` y `carreiras.csv` | 3, 4, `.env` |
+   | 6 | `A_03_analisis_p5_p6_p7.ipynb` | Preguntas 5, 6 y 7 → `output/figuras/a03_*.png` | 5 |
+   | 7 | `A_04_opcional_edicion_anterior.ipynb` | O3: descarga la edición 2025 y la compara con la actual | 5, `.env` |
+   | 8 | `D_04_opcional_meteorologia.ipynb` | O1: analiza la meteorología (`datos/externos/meteo.csv`, ya incluido en el repositorio) | 5 |
+
+   La primera ejecución de los pasos 2, 3 y 7 hace peticiones reales con pausa de 1,5 s (varios
+   minutos en total). Después todo se lee de la caché de `datos/raw/`, así que repetir es rápido y no
+   vuelve a llamar a la web. Para forzar una nueva descarga, borra la carpeta correspondiente de `datos/raw/`.
+
+   Los datos de `datos/raw/`, `interim/` y `clean/` no se suben (llevan nombres o son derivados), por
+   eso hay que generarlos con estos pasos en cada máquina.
 
 Las rutas de datos y la lectura de la clave están en `src/config.py`
 (`from src.config import DIR_RAW, DIR_INTERIM, DIR_CLEAN, leer_clave`).
