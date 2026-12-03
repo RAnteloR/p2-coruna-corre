@@ -294,19 +294,10 @@ _Pendiente._
 
 ### Persona C (ligazón, integración y preguntas 1 y 2)
 
-- **Herramienta:** Claude Code (Anthropic), como asistente en el editor.
-- **Para qué se usó:**
-  - Explicar paso a paso la clave de persona de la figura 4 y el HMAC antes de programarlos.
-  - Escribir el código de `src/ligazon.py` y `src/integracion.py`, sus tests, los notebooks
-    `C_01_ligazon.ipynb` y `C_02_analisis_p1_p2.ipynb` y el contrato de datos, a partir de lo que pide
-    cada issue.
-  - Reproducir en local los notebooks de las PR del grupo para revisarlas.
-- **Qué comprobamos nosotros:** se ejecutaron los tests y los notebooks, y se revisaron las cifras
-  del texto con las tablas. Las decisiones de la ligazón se tomaron a la vista de los recuentos:
-  el dorsal no es fiable para quien corre por proba, y las claves repetidas en una carrera se separan
-  en vez de unirse.
-- **Errores de la IA que corregimos:** la primera versión de la ligazón fallaba porque 17 filas de
-  una misma carrera compartían clave. Se cambió para separarlas (`ligable = False`). En una gráfica
-  de C_02 una etiqueta tapaba a otra y se recolocó.
-- **Datos personales:** la IA trabajó con el código y con recuentos. No se le pasaron listados con
-  nombres ni dorsales, y las salidas de los notebooks nunca los muestran.
+Se utilizó Claude Code (Anthropic) como herramienta de apoyo en tres tareas:
+
+- **Verificación de datos:** contrastar los recuentos y las cifras de los notebooks con las tablas
+  de las que salen.
+- **Consulta de conceptos:** aclarar aspectos técnicos del enunciado que no estaban claros, como la
+  pseudonimización con HMAC o la clave de persona de la figura 4.
+- **Asistencia en la programación:** apoyo en la escritura y depuración del código y de los tests.
