@@ -12,7 +12,7 @@ datos personales según el destinatario.
    persona por un código pseudónimo (HMAC-SHA256 con una clave del grupo).
 3. Responde a las preguntas del enunciado (por ejemplo, inscritos frente a corredores «por proba»).
 4. Prepara las entregas para cada destinatario aplicando la protección de datos que le corresponde.
-5. Partes opcionales: meteorología (O1), edición anterior 2025 (O3) y clasificación del circuito (O4).
+5. Partes opcionales: meteorología (O1), San Silvestre (O2), edición anterior 2025 (O3) y clasificación del circuito (O4).
 
 **Ningún nombre, apellido ni dorsal aparece en las salidas de los notebooks, en las figuras ni en el
 repositorio**: los datos con nombres solo existen en local (`datos/raw/` e `interim/`, ignorados por git).
@@ -26,6 +26,7 @@ repositorio**: los datos con nombres solo existen en local (`datos/raw/` e `inte
 | Clasificación del circuito (opcional O4) | <https://corunacorre.com/es/web/resultado/edicion-63/clasificacion/157> | 24/11/2026 | Clasificación general del circuito |
 | Regulamento do Circuíto | <https://ccnorte.com/uploads/eventos/liga-reglamento-69a1a19e9c6f3.pdf> | consultado 18/11/2026 | Puntuación, distancias y cierres de control (`datos/externos/`) |
 | Edición 2025 (opcional O3) | <https://corunacorre.com/gl/web/resultado/> (enlace «2025») | 01/12/2026 | Comparación entre ediciones |
+| San Silvestre da Coruña 2025, carrera principal (opcional O2) | <https://sansilvestrecoruna.com/gl/web/resultado/evento-3134> | 03/12/2026 | Quién pasa de la San Silvestre al circuito |
 | Open-Meteo, API histórica (opcional O1) | <https://archive-api.open-meteo.com/v1/archive> | 02/12/2026 | Temperatura y precipitación (CC BY 4.0) |
 
 Los ficheros de `datos/externos/` (`categorias.csv`, `distancias.csv`, `puntuacion.md`) los hemos
@@ -33,8 +34,6 @@ escrito a mano a partir del regulamento; `meteo.csv` ya está en el repositorio 
 `python -m src.meteorologia` (hace una petición a Open-Meteo). Si `meteo.csv` existe, C_01 añade la
 meteorología a `carreiras.csv` automáticamente.
 
-La opcional de San Silvestre Coruña (O2) **no está hecha todavía**: aquí solo se comprobó su
-`robots.txt` y sus condiciones legales (ver más abajo). Cuando se haga, se añadirá su fila a esta tabla.
 La parte legal (robots.txt, condiciones de uso y RGPD) está en [Legalidad y protección de datos](#legalidad-y-protección-de-datos).
 
 ## Estructura
@@ -94,8 +93,9 @@ y la clave `CHAVE` del grupo.
    | 6 | `A_03_analisis_p5_p6_p7.ipynb` | Preguntas 5, 6 y 7 → `output/figuras/a03_*.png` | 5 |
    | 7 | `A_04_opcional_edicion_anterior.ipynb` | O3: descarga la edición 2025 y la compara con la actual | 5, `.env` |
    | 8 | `D_04_opcional_meteorologia.ipynb` | O1: analiza la meteorología (`datos/externos/meteo.csv`, ya incluido en el repositorio) | 5 |
+   | 9 | `C_03_opcional_sansilvestre.ipynb` | O2: descarga la San Silvestre 2025 → `datos/interim/sansilvestre.csv` y la liga con el circuito | 3, 4, `.env` |
 
-   La primera ejecución de los pasos 2, 3 y 7 hace peticiones reales con pausa de 1,5 s (varios
+   La primera ejecución de los pasos 2, 3, 7 y 9 hace peticiones reales con pausa de 1,5 s (varios
    minutos en total). Después todo se lee de la caché de `datos/raw/`, así que repetir es rápido y no
    vuelve a llamar a la web. Para forzar una nueva descarga, borra la carpeta correspondiente de `datos/raw/`.
 
@@ -213,6 +213,13 @@ _Pendiente._
 - **Fuente:** API histórica de **Open-Meteo** (`https://archive-api.open-meteo.com/v1/archive`, licencia CC BY 4.0) para las coordenadas de A Coruña (`43.3713, -8.3960`, zona horaria `Europe/Madrid`). Open-Meteo ofrece datos de un **modelo de reanálisis meteorológico** (no lecturas directas de una estación física concreta).
 - **Fecha de descarga:** `02/12/2026` (con caché local en `datos/raw/meteo/open_meteo_coruna.json`).
 - **Integración:** `tabla_carreiras()` en `src/integracion.py` une automáticamente `datos/externos/meteo.csv` por fecha al generar `datos/clean/carreiras.csv`.
+
+### O2 · San Silvestre da Coruña (`src/sansilvestre.py`, `notebooks/C_03_opcional_sansilvestre.ipynb`)
+
+- **Fuente:** carrera principal (Absoluta y Andaina) de la San Silvestre da Coruña 2025, en <https://sansilvestrecoruna.com/gl/web/resultado/evento-3134> (descargada el 03/12/2026 con la función común; 215 páginas y 5.366 filas → `datos/interim/sansilvestre.csv`, no se sube).
+- **Fecha:** 31/12/2025. La web no la publica para 2025; se deduce de la ficha de 2026 (31/12/2026, 17:00) y de que la carrera es siempre el 31 de diciembre. Las 6 carreras del circuito son posteriores (la primera, 73 días después).
+- **Ligazón:** por nombre normalizado, con el mismo HMAC que el circuito (no hay clave común). Los nombres repetidos en la San Silvestre o de varias personas del circuito no se ligan (20 personas). El cruce de la categoría de la San Silvestre con la del circuito muestra muy pocos falsos positivos; los falsos negativos (nombres escritos distinto) no se pueden medir.
+- **Respuestas:** de 5.346 personas, **718 (13,4 %)** corrieron después alguna carrera del circuito y **461** se inscribieron. Vuelven más los hombres (14,8 % frente a 11,5 %) y los mayores (del 12,2 % en Sénior al 20,6 % en `VTD`).
 
 ### O4 · Clasificación del circuito (`notebooks/B_03_opcional_clasificacion.ipynb`)
 
