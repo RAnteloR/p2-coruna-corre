@@ -173,7 +173,7 @@ En este proyecto tratamos dichos datos aplicando el principio de **minimización
 - **Medidas técnicas que se aplican en el proyecto:**
   1. **No publicación en el repositorio:** `.gitignore` bloquea `datos/raw/`, `datos/interim/`, `datos/clean/` y el fichero `.env`.
   2. **Ocultación en notebooks (`src/proteccion.py`):** La función `quitar_identificadores(tabla)` elimina `nome`, `apelidos` y `dorsal` antes de mostrar cualquier tabla en pantalla.
-  3. **Pseudonimización con HMAC (`src/ligazon.py`, en desarrollo en la PR #29 / Issue #5):** Los identificadores directos se sustituirán por un hash HMAC generado con una clave secreta compartida por canal privado (`CHAVE` en `.env`), impidiendo revertir el identificador sin la clave.
+  3. **Pseudonimización con HMAC (`src/ligazon.py`):** Los identificadores directos se sustituyen por un código HMAC-SHA256 (`codigo_persona`, 12 caracteres) generado con una clave secreta compartida por canal privado (`CHAVE` en `.env`), lo que impide revertir el identificador sin la clave (ver «Integración y unión de personas»).
   4. **Generalización, agregación y $k$-anonimato en las futuras entregas (`output/`, Issue #19):** En la fase de entregas, para prensa solo se generarán datos agregados; para investigación se eliminarán identificadores directos y se verificará el $k$-anonimato sobre los cuasi-identificadores (`sexo`, `categoria`, carreras disputadas); la entrega nominal para la organización no se subirá al repositorio.
 
 ## Informe de calidad y decisiones de limpieza
@@ -199,7 +199,68 @@ El informe completo está en [`docs/informe_calidad.md`](docs/informe_calidad.md
 
 ## Integración y unión de personas
 
-_Pendiente._
+Se hace en `notebooks/C_01_ligazon.ipynb` con las funciones de `src/integracion.py` y `src/ligazon.py`
+(tests en `tests/test_integracion.py` y `tests/test_ligazon.py`). La clave de persona y las tablas
+finales están definidas en [`docs/contrato_datos.md`](docs/contrato_datos.md) (secciones 2 a 5).
+
+### Cómo se ligaron las personas
+
+1. **Unión de las carreras.** Se juntan las 6 tablas limpias (5.390 filas; la unión no pierde ni
+   duplica ninguna) y se cruzan con la lista de inscritos del circuito (2.345 personas) usando
+   `src/cruce.py`. Cada fila queda marcada con `inscrito_circuito`.
+2. **Clave de persona** (figura 4 del enunciado): para los inscritos, el **dorsal** del circuito; para
+   quien corre por proba, el dorsal solo si es fiable y, si no, el **nombre normalizado** (mayúsculas,
+   sin tildes, sin guiones ni espacios dobles).
+3. **Código pseudónimo:** HMAC-SHA256 de la clave con la clave secreta `CHAVE` de `.env`; se guardan
+   12 caracteres en `codigo_persona`. Después se borran nombre, apellidos y dorsal.
+
+Resultado: **5.390 participaciones de 2.438 personas distintas** en `datos/clean/participaciones.csv`.
+
+### Qué se comprobó del dorsal
+
+Para quien corre por proba se midió si el dorsal identifica siempre a la misma persona entre carreras
+(1.477 filas):
+
+| Comprobación | Resultado |
+|---|---|
+| Nombres que aparecen en 2 o más carreras | 183, y **180 cambian de dorsal** |
+| Dorsales que aparecen en 2 o más carreras | 292, y **291 son de personas distintas** |
+
+El dorsal de quien corre por proba se asigna de nuevo en cada carrera, así que **no es fiable** y para
+ellos se liga por nombre normalizado (`decidir_dorsal_fiable()`, con un margen de error del 1 %).
+
+### Casos dudosos y decisiones
+
+Cómo se cruzó cada fila con la lista de inscritos:
+
+| Tipo de cruce | Filas | Qué significa | Decisión |
+|---|---|---|---|
+| `ambos` | 3.841 | Coinciden nombre y dorsal | Inscrito; clave = dorsal |
+| `solo_nombre` | 72 | Coincide el nombre, pero el dorsal de esa carrera es otro | Inscrito; se usa el dorsal de la lista para que siga siendo la misma persona |
+| `solo_dorsal` | 15 | Coincide el dorsal, pero el nombre no | No inscrito; se liga por nombre |
+| `homonimo` | 2 | Mismo nombre que un inscrito que ya aparece en esa carrera con su dorsal | No inscrito (es otra persona); se liga por nombre |
+| `ninguno` | 1.460 | No coincide nada | No inscrito; se liga por nombre |
+
+Posibles errores que quedan:
+
+- **Falsos positivos** (dos personas tomadas como una):
+  - **Seguros: 17 filas.** Su clave sale más de una vez en una misma carrera, y nadie corre dos veces
+    la misma prueba. Cada una recibe un código propio ligado a esa carrera y se marca
+    `ligable = False`: **no se unen con ninguna otra carrera**. Preferimos perder su historial
+    (falso negativo) a mezclar a personas distintas.
+  - **Sin detectar:** dos personas por proba con el mismo nombre que corren carreras distintas, o
+    nombres que solo difieren en una tilde (`Nuñez`/`Nunez`), reciben el mismo código. No se puede
+    saber sin otro dato (fecha de nacimiento, club), así que se acepta como limitación.
+- **Falsos negativos** (una persona tomada como dos):
+  - **5 conjuntos de palabras** aparecen con más de un código (por ejemplo, nombre y apellidos en
+    otro orden). No se corrigen automáticamente porque pueden ser dos personas distintas.
+  - Un nombre escrito de forma distinta en dos carreras (errata, nombre compuesto abreviado) da dos
+    códigos y no se detecta.
+
+Los casos dudosos detectados son pocos: 17 filas no ligadas (0,3 % de las participaciones) y 5
+conjuntos de palabras con varios códigos (frente a 2.438 personas). Por eso consideramos fiables en
+conjunto los análisis por persona (P3–P9). El riesgo se concentra en quien corre por proba, que se
+liga por nombre.
 
 ## Entregas por destinatario
 
@@ -231,4 +292,21 @@ _Pendiente._
 
 ## Uso de la IA
 
-_Pendiente._
+### Persona C (ligazón, integración y preguntas 1 y 2)
+
+- **Herramienta:** Claude Code (Anthropic), como asistente en el editor.
+- **Para qué se usó:**
+  - Explicar paso a paso la clave de persona de la figura 4 y el HMAC antes de programarlos.
+  - Escribir el código de `src/ligazon.py` y `src/integracion.py`, sus tests, los notebooks
+    `C_01_ligazon.ipynb` y `C_02_analisis_p1_p2.ipynb` y el contrato de datos, a partir de lo que pide
+    cada issue.
+  - Reproducir en local los notebooks de las PR del grupo para revisarlas.
+- **Qué comprobamos nosotros:** se ejecutaron los tests y los notebooks, y se revisaron las cifras
+  del texto con las tablas. Las decisiones de la ligazón se tomaron a la vista de los recuentos:
+  el dorsal no es fiable para quien corre por proba, y las claves repetidas en una carrera se separan
+  en vez de unirse.
+- **Errores de la IA que corregimos:** la primera versión de la ligazón fallaba porque 17 filas de
+  una misma carrera compartían clave. Se cambió para separarlas (`ligable = False`). En una gráfica
+  de C_02 una etiqueta tapaba a otra y se recolocó.
+- **Datos personales:** la IA trabajó con el código y con recuentos. No se le pasaron listados con
+  nombres ni dorsales, y las salidas de los notebooks nunca los muestran.
