@@ -22,7 +22,7 @@ No se sube al repositorio porque lleva nombres.
 | `nome` | texto | Nombre; solo sirve para ligar personas y después se elimina. |
 | `apelidos` | texto | Apellidos; igual que `nome`. |
 | `posto` | entero | Puesto en la clasificación absoluta. |
-| `sexo` | texto | `M` o `F`. |
+| `sexo` | texto | `M` o `F`; vacío en las filas sin categoría (`SIN_CATEGORIA`). |
 | `posto_sexo` | entero | Puesto dentro del sexo (`M-3` → 3). |
 | `categoria` | texto | `SUB20`, `SUB23`, `SNR`, `MS1`, `MS2`, `MS3`, `MS4`, `ESP` o `SIN_CATEGORIA`. |
 | `posto_categoria` | entero | Puesto dentro de la categoría (`MS2M-1` → 1). |
@@ -56,7 +56,7 @@ Una fila por persona y carrera. No incluye nombre, apellidos ni dorsal.
 | `codigo_persona` | texto (12 caracteres hexadecimales) | Código pseudónimo de la persona: los 12 primeros caracteres del HMAC-SHA256 de su clave de persona (ver sección 4). |
 | `carrera_id` | texto | Identificador de la carrera; coincide con el de `carreiras.csv`. |
 | `orden` | entero | Posición de la carrera en el circuito (1 = primera). |
-| `sexo` | texto (`M` / `F`) | Sexo, tal como figura en la tabla limpia. |
+| `sexo` | texto (`M` / `F`) | Sexo, tal como figura en la tabla limpia; vacío si la categoría es `SIN_CATEGORIA`. |
 | `categoria` | texto | Categoría de edad, tal como figura en la tabla limpia. |
 | `posto` | entero | Puesto en la clasificación general de la carrera. |
 | `posto_sexo` | entero | Puesto dentro de su sexo. |
