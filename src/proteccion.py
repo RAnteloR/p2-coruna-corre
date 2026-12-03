@@ -286,7 +286,11 @@ def generar_entrega_investigacion(
     ]
     columnas_presentes = [c for c in columnas_investigacion if c in tabla.columns]
 
-    return tabla[columnas_presentes].reset_index(drop=True)
+    resultado = tabla[columnas_presentes]
+    if "codigo_persona" in resultado.columns:
+        resultado = resultado.sort_values("codigo_persona")
+
+    return resultado.reset_index(drop=True)
 
 
 def generar_entrega_organizacion(carpeta_interim: Path) -> pd.DataFrame:

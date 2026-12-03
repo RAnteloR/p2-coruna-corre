@@ -159,3 +159,19 @@ def test_generar_entrega_organizacion_ignora_limpia_y_solo_columnas_minimas(tmp_
     assert len(tabla_org) == 2
     assert list(tabla_org["carrera_id"]) == ["carrera_01", "carrera_01"]
     assert AVISO_ORGANIZACION.strip()
+
+def test_generar_entrega_investigacion_ordena_por_codigo_persona():
+    tabla = pd.DataFrame({
+        "codigo_persona": ["zzz999", "aaa111", "mmm555"],
+        "carrera_id": ["carrera_01", "carrera_01", "carrera_01"],
+        "sexo": ["M", "M", "M"],
+        "categoria": ["SENIOR", "SENIOR", "SENIOR"],
+        "tempo_s": [1200, 1250, 1300],
+        "tempo_marca": ["ok", "ok", "ok"],
+        "inscrito_circuito": [True, True, False],
+    })
+
+    entrega = generar_entrega_investigacion(tabla)
+
+    assert list(entrega["codigo_persona"]) == ["aaa111", "mmm555", "zzz999"]
+    
