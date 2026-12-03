@@ -185,7 +185,19 @@ _Pendiente._
 
 ## Entregas por destinatario
 
-_Pendiente._
+Generadas con `notebooks/D_03_entregas.ipynb` a partir de `src/proteccion.py`. Cada destinatario recibe únicamente lo que necesita con el nivel de protección correspondiente:
+
+* **Prensa o web municipal (`output/entrega_prensa.csv` — subida al repo):**
+  * **Contenido:** tabla agregada por `carrera_id`, `sexo` y `categoria` con el número de participantes (69 filas; 5.317 de 5.390 participaciones, 98,65 %).
+  * **Técnica y motivo:** agregación (`groupby`), fusión de `SUB20` y `SUB23` en `SUB23_O_MENOR`, agrupación de `ESP` y `SIN_CATEGORIA` en `OTRAS`, supresión de celdas con menos de 5 personas y **supresión complementaria** cuando en un grupo `(carrera_id, sexo)` queda solo una celda suprimida, evitando deducirla por resta respecto al total de la carrera.
+
+* **Equipo de investigación (`output/entrega_investigacion.csv` — NO subida al repo):**
+  * **Contenido:** tabla fila a fila con `codigo_persona` (HMAC-SHA256), `carrera_id`, `sexo`, `tramo_edad`, `tramo_tiempo` (tramos de 5 minutos), `tempo_marca` e `inscrito_circuito`. Se eliminan `nome`, `apelidos`, `dorsal`, puestos exactos y `orden` (redundante con `carrera_id`).
+  * **Cálculo de $k$ y decisión de no subir:** al incluir los cuasi-identificadores junto con el tiempo generalizado (`tramo_tiempo`), se obtiene **$k = 1$** (108 de 293 grupos con menos de 5 personas). Además, el `tempo_s` exacto puede cruzarse con clasificaciones públicas y el `codigo_persona` estable permite enlazar la trayectoria entre carreras. Como la issue indica subir esta entrega *"solo si k lo justifica"*, el valor bajo de $k$ justifica **no subir** el fichero al repositorio (queda bloqueado en `.gitignore`).
+
+* **Organización del circuito (`output/entrega_organizacion.csv` y `output/LEEME_entrega_organizacion.txt` — NO subidos al repo):**
+  * **Contenido:** listado de quién corrió cada prueba (`carrera_id`, `dorsal`, `nome`, `apelidos`; 5.390 filas) leyendo únicamente ficheros que cumplen `^carrera_\d+\.csv$` para evitar duplicar filas con `carrera_XX_limpia.csv`.
+  * **Justificación y confidencialidad:** aplica minimización de datos (sin tiempos, puestos ni categorías) para uso operativo interno. Tanto el CSV como `output/LEEME_entrega_organizacion.txt` están ignorados en Git y **no pueden reenviarse a terceros**.
 
 ## Partes opcionales
 
