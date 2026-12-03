@@ -23,3 +23,8 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# Entregas privadas o no justificadas por k: NO se suben al repo
+output/entrega_organizacion*.csv
+output/entrega_investigacion*.csv
+output/LEEME_entrega_organizacion.txt
