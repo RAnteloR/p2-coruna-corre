@@ -12,7 +12,7 @@ datos personales según el destinatario.
    persona por un código pseudónimo (HMAC-SHA256 con una clave del grupo).
 3. Responde a las preguntas del enunciado (por ejemplo, inscritos frente a corredores «por proba»).
 4. Prepara las entregas para cada destinatario aplicando la protección de datos que le corresponde.
-5. Partes opcionales: meteorología (O1), edición anterior 2025 (O3).
+5. Partes opcionales: meteorología (O1), edición anterior 2025 (O3) y clasificación del circuito (O4).
 
 **Ningún nombre, apellido ni dorsal aparece en las salidas de los notebooks, en las figuras ni en el
 repositorio**: los datos con nombres solo existen en local (`datos/raw/` e `interim/`, ignorados por git).
@@ -175,9 +175,27 @@ En este proyecto tratamos dichos datos aplicando el principio de **minimización
   2. **Ocultación en notebooks (`src/proteccion.py`):** La función `quitar_identificadores(tabla)` elimina `nome`, `apelidos` y `dorsal` antes de mostrar cualquier tabla en pantalla.
   3. **Pseudonimización con HMAC (`src/ligazon.py`, en desarrollo en la PR #29 / Issue #5):** Los identificadores directos se sustituirán por un hash HMAC generado con una clave secreta compartida por canal privado (`CHAVE` en `.env`), impidiendo revertir el identificador sin la clave.
   4. **Generalización, agregación y $k$-anonimato en las futuras entregas (`output/`, Issue #19):** En la fase de entregas, para prensa solo se generarán datos agregados; para investigación se eliminarán identificadores directos y se verificará el $k$-anonimato sobre los cuasi-identificadores (`sexo`, `categoria`, carreras disputadas); la entrega nominal para la organización no se subirá al repositorio.
+
 ## Informe de calidad y decisiones de limpieza
 
-_Pendiente._
+El informe completo está en [`docs/informe_calidad.md`](docs/informe_calidad.md) y el perfil de cada carrera en `notebooks/B_01_limpieza_calidad.ipynb` (recuentos en `docs/perfil_calidad.csv`). Las funciones de limpieza están en `src/limpieza.py`, con sus tests.
+
+**Resumen:** los datos venían bastante limpios (sin vacíos, sin duplicados y con el sexo siempre coherente con la categoría). Estos son los problemas que encontramos y lo que decidimos:
+
+| Problema | Dimensión | Filas | Decisión |
+|---|---|---|---|
+| Personas sin sexo ni categoría (`NO-n` y `—`) | Completitud | 17 | Se conservan como `SIN_CATEGORIA`, sin sexo |
+| Tiempos de más de 10 h en Volta a Oza | Exactitud | 3 | Se marcan como `imposible`, no se corrigen |
+| Categoría especial `ESP` | Validez | 3 | Se mantiene como categoría propia |
+| Volta a Oza sin regulamento | Completitud | 659 | Límites generales: 12 min y 1 h |
+| Carreras de distinta distancia (5,85–6,7 km) | Consistencia | — | Tiempo mínimo según la distancia; en el análisis se usa ritmo o percentil |
+| Códigos distintos en carreras y circuito (`SNR`/`SN`…) | Consistencia | — | `datos/externos/categorias.csv` guarda los dos |
+
+**Decisiones de limpieza:**
+- **No se borra ninguna fila.** Lo raro se marca o se deja vacío (5.390 filas antes y después).
+- **Tiempos:** se pasan a segundos y se marcan como `ok`, `faltante` o `imposible`. Es imposible si es negativo, más rápido de 2:30 min/km (el ritmo del récord del mundo) o más de 1 h (el cierre de control del regulamento).
+- **Puesto por sexo y por categoría:** se separan (`M-3` → M y 3; `MS2M-1` → MS2, M y 1).
+- Salen 6 ficheros `datos/interim/carrera_XX_limpia.csv` con las columnas de `docs/contrato_datos.md` (no se suben: llevan nombres).
 
 ## Integración y unión de personas
 
@@ -195,6 +213,13 @@ _Pendiente._
 - **Fuente:** API histórica de **Open-Meteo** (`https://archive-api.open-meteo.com/v1/archive`, licencia CC BY 4.0) para las coordenadas de A Coruña (`43.3713, -8.3960`, zona horaria `Europe/Madrid`). Open-Meteo ofrece datos de un **modelo de reanálisis meteorológico** (no lecturas directas de una estación física concreta).
 - **Fecha de descarga:** `02/12/2026` (con caché local en `datos/raw/meteo/open_meteo_coruna.json`).
 - **Integración:** `tabla_carreiras()` en `src/integracion.py` une automáticamente `datos/externos/meteo.csv` por fecha al generar `datos/clean/carreiras.csv`.
+
+### O4 · Clasificación del circuito (`notebooks/B_03_opcional_clasificacion.ipynb`)
+
+- **Fuente:** clasificación individual publicada en <https://corunacorre.com/es/web/resultado/edicion-63/clasificacion/157> (descargada el 24/11/2026 con la función común; 21 páginas y 515 filas, de las que 409 son adultos).
+- **Cálculo:** nuestra clasificación con el art. 9 del regulamento (`datos/externos/puntuacion.md`): solo inscritos, puntos = puesto en la general, mínimo 5 carreras y cuentan las 5 mejores. Salen 303 personas.
+- **Comparación persona a persona:** se emparejan por nombre normalizado → dorsal de la lista de inscritos → mismo código HMAC. Las 86 personas que no corrieron Novo Mesoiro tienen **exactamente los mismos puntos** en las dos.
+- **Diferencias:** la web ya cuenta Novo Mesoiro (7.ª carrera) y nosotros no, por la fecha de corte. Por eso tiene 106 personas más: todas tienen 4 de nuestras 6 carreras y llegan a 5 con Novo Mesoiro.
 
 ## Presentación
 
