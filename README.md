@@ -407,8 +407,20 @@ En las **pull requests**, la revisión general la hacía la IA.
 
 ### Persona A (descarga, edición anterior, preguntas 5 a 7 y README)
 
-- **README final:** se utilizó Claude Code (Anthropic) para reunir las secciones, contrastar las cifras con las
-  salidas de los notebooks y recopilar las issues y pull requests.
+Se utilizó Claude Code (Anthropic) como herramienta de apoyo general en cada una de sus tareas:
+
+- **Descarga común y estructura del repositorio** ([#3](https://github.com/RAnteloR/p2-coruna-corre/issues/3)): apoyo en la programación de `descargar()`
+  y de sus tests.
+- **Obtención de las carreras** ([#7](https://github.com/RAnteloR/p2-coruna-corre/issues/7)): apoyo en el código que descubre las carreras, recorre las
+  páginas y comprueba las filas.
+- **Edición anterior, O3** ([#11](https://github.com/RAnteloR/p2-coruna-corre/issues/11)): apoyo en la descarga, la ligazón y la comparación entre ediciones.
+- **Preguntas 5, 6 y 7** ([#15](https://github.com/RAnteloR/p2-coruna-corre/issues/15)): apoyo en el análisis y las gráficas, y verificación de las cifras
+  citadas en el texto.
+- **README base** ([#20](https://github.com/RAnteloR/p2-coruna-corre/issues/20)): apoyo en la redacción de la descripción, las fuentes y la guía de ejecución.
+- **Notebooks ejecutados** ([#23](https://github.com/RAnteloR/p2-coruna-corre/issues/23)): apoyo en la revisión de que se ejecutan y no muestran datos
+  personales.
+- **README final** ([#24](https://github.com/RAnteloR/p2-coruna-corre/issues/24)): apoyo para reunir las secciones, contrastar las cifras con las salidas de
+  los notebooks y recopilar las issues y pull requests.
 
 ### Persona C (ligazón, integración y preguntas 1 y 2)
 
