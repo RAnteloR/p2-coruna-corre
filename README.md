@@ -17,6 +17,12 @@ datos personales según el destinatario.
 **Ningún nombre, apellido ni dorsal aparece en las salidas de los notebooks, en las figuras ni en el
 repositorio**: los datos con nombres solo existen en local (`datos/raw/` e `interim/`, ignorados por git).
 
+**Índice:** [Fuentes](#fuentes) · [Estructura](#estructura) · [Cómo ejecutarlo](#cómo-ejecutarlo) ·
+[Legalidad](#legalidad-y-protección-de-datos) · [Calidad y limpieza](#informe-de-calidad-y-decisiones-de-limpieza) ·
+[Integración](#integración-y-unión-de-personas) · [Entregas](#entregas-por-destinatario) ·
+[Opcionales](#partes-opcionales) · [Presentación](#presentación) · [Reparto](#reparto-del-trabajo) ·
+[Uso de la IA](#uso-de-la-ia)
+
 ## Fuentes
 
 | Fuente | Dirección | Fecha de descarga / consulta | Uso |
@@ -76,7 +82,7 @@ y la clave `CHAVE` del grupo.
      pip install -r requirements.txt
      ```
 3. **Configurar la clave**: copiar `.env.example` como `.env` y rellenar `CHAVE=` con la clave común
-   del grupo (se pide por el canal privado; nunca se sube al repositorio). Sin ella los notebooks C_01 y A_04
+   del grupo (se pide por el canal privado; nunca se sube al repositorio). Sin ella los notebooks que calculan códigos (C_01, A_04, B_03 y C_03)
    fallan con el mensaje «Falta CHAVE». **Debe ser la misma clave para todo el grupo**, o los códigos
    de persona no coincidirán.
 4. **Comprobar la instalación** (sin peticiones reales): `python -m pytest`
@@ -90,12 +96,17 @@ y la clave `CHAVE` del grupo.
    | 3 | `D_01_inscritos_cruce.ipynb` | Descarga la lista de inscritos → `datos/interim/inscritos.csv` | 2 |
    | 4 | `B_01_limpieza_calidad.ipynb` | Perfil de calidad y limpieza → `datos/interim/carrera_XX_limpia.csv` y `docs/perfil_calidad.csv` | 2 |
    | 5 | `C_01_ligazon.ipynb` | Une las carreras limpias, pseudonimiza → `datos/clean/participaciones.csv` y `carreiras.csv` | 3, 4, `.env` |
-   | 6 | `A_03_analisis_p5_p6_p7.ipynb` | Preguntas 5, 6 y 7 → `output/figuras/a03_*.png` | 5 |
-   | 7 | `A_04_opcional_edicion_anterior.ipynb` | O3: descarga la edición 2025 y la compara con la actual | 5, `.env` |
-   | 8 | `D_04_opcional_meteorologia.ipynb` | O1: analiza la meteorología (`datos/externos/meteo.csv`, ya incluido en el repositorio) | 5 |
-   | 9 | `C_03_opcional_sansilvestre.ipynb` | O2: descarga la San Silvestre 2025 → `datos/interim/sansilvestre.csv` y la liga con el circuito | 3, 4, `.env` |
+   | 6 | `C_02_analisis_p1_p2.ipynb` | Preguntas 1 y 2 → `output/figuras/c02_*.png` | 5 |
+   | 7 | `D_02_analisis_p3_p4.ipynb` | Preguntas 3 y 4 → `output/figuras/d02_*.png` | 5 |
+   | 8 | `A_03_analisis_p5_p6_p7.ipynb` | Preguntas 5, 6 y 7 → `output/figuras/a03_*.png` | 5 |
+   | 9 | `B_02_analisis_p8_p9.ipynb` | Preguntas 8 y 9 → `output/figuras/b02_*.png` | 5 |
+   | 10 | `D_03_entregas.ipynb` | Entregas por destinatario → `output/` | 2, 5 |
+   | 11 | `D_04_opcional_meteorologia.ipynb` | O1: analiza la meteorología (`datos/externos/meteo.csv`, ya incluido en el repositorio) | 5 |
+   | 12 | `C_03_opcional_sansilvestre.ipynb` | O2: descarga la San Silvestre 2025 → `datos/interim/sansilvestre.csv` y la liga con el circuito | 3, 4, `.env` |
+   | 13 | `A_04_opcional_edicion_anterior.ipynb` | O3: descarga la edición 2025 y la compara con la actual | 5, `.env` |
+   | 14 | `B_03_opcional_clasificacion.ipynb` | O4: descarga la clasificación publicada y la compara con la nuestra | 3, 5, `.env` |
 
-   La primera ejecución de los pasos 2, 3, 7 y 9 hace peticiones reales con pausa de 1,5 s (varios
+   La primera ejecución de los pasos 2, 3, 12, 13 y 14 hace peticiones reales con pausa de 1,5 s (varios
    minutos en total). Después todo se lee de la caché de `datos/raw/`, así que repetir es rápido y no
    vuelve a llamar a la web. Para forzar una nueva descarga, borra la carpeta correspondiente de `datos/raw/`.
 
@@ -137,15 +148,6 @@ html = descargar("https://corunacorre.com/gl/web/resultado/evento-3210")  # byte
    nome, apelidos, posto_sexo, posto_categoria, tempo`) y guarda la comprobación de filas en
    `docs/comprobacion_filas.csv`.
 
-### Edición anterior y comparación (`src/comparacion.py`, O3, issue #11)
-
-`notebooks/A_04_opcional_edicion_anterior.ipynb` descarga la edición 2025 (`edicion-58`, enlace «2025» del histórico
-de `/web/resultado/`) con el **mismo scraper**: `descubrir_carreras(url_edicion, prefijo="ed2025_")`, sin duplicar
-código (el prefijo evita pisar los ficheros de 2026 en `raw/` e `interim/`: `ed2025_carrera_01.csv`…). El formato
-de la web no ha cambiado. La edición 2025 tiene 7 carreras (la comparación usa las 6 comunes). La comprobación de
-filas está en `docs/comprobacion_filas_ed2025.csv`. Se limpia con `limpiar_carrera` y se liga por **nombre normalizado**
-con el mismo HMAC y la misma `CHAVE` (el dorsal no se conserva entre ediciones). Las salidas solo tienen recuentos.
-
 ## Legalidad y protección de datos
 
 ### 1. Revisión de `robots.txt` y condiciones técnicas de las fuentes
@@ -174,7 +176,7 @@ En este proyecto tratamos dichos datos aplicando el principio de **minimización
   1. **No publicación en el repositorio:** `.gitignore` bloquea `datos/raw/`, `datos/interim/`, `datos/clean/` y el fichero `.env`.
   2. **Ocultación en notebooks (`src/proteccion.py`):** La función `quitar_identificadores(tabla)` elimina `nome`, `apelidos` y `dorsal` antes de mostrar cualquier tabla en pantalla.
   3. **Pseudonimización con HMAC (`src/ligazon.py`):** Los identificadores directos se sustituyen por un código HMAC-SHA256 (`codigo_persona`, 12 caracteres) generado con una clave secreta compartida por canal privado (`CHAVE` en `.env`), lo que impide revertir el identificador sin la clave (ver «Integración y unión de personas»).
-  4. **Generalización, agregación y $k$-anonimato en las futuras entregas (`output/`, Issue #19):** En la fase de entregas, para prensa solo se generarán datos agregados; para investigación se eliminarán identificadores directos y se verificará el $k$-anonimato sobre los cuasi-identificadores (`sexo`, `categoria`, carreras disputadas); la entrega nominal para la organización no se subirá al repositorio.
+  4. **Agregación, generalización y $k$-anonimato en las entregas (`output/`):** para prensa solo hay datos agregados; para investigación se eliminan los identificadores directos, se generalizan los cuasi-identificadores y se calcula $k$; la entrega nominal para la organización no se sube al repositorio (ver [Entregas por destinatario](#entregas-por-destinatario)).
 
 ## Informe de calidad y decisiones de limpieza
 
@@ -249,7 +251,7 @@ Posibles errores que quedan:
     `ligable = False`: **no se unen con ninguna otra carrera**. Preferimos perder su historial
     (falso negativo) a mezclar a personas distintas.
   - **Sin detectar:** dos personas por proba con el mismo nombre que corren carreras distintas, o
-    nombres que solo difieren en una tilde (`Nuñez`/`Nunez`), reciben el mismo código. No se puede
+    nombres que solo difieren en una tilde o en una eñe, reciben el mismo código. No se puede
     saber sin otro dato (fecha de nacimiento, club), así que se acepta como limitación.
 - **Falsos negativos** (una persona tomada como dos):
   - **5 conjuntos de palabras** aparecen con más de un código (por ejemplo, nombre y apellidos en
@@ -264,19 +266,65 @@ liga por nombre.
 
 ## Entregas por destinatario
 
-Generadas con `notebooks/D_03_entregas.ipynb` a partir de `src/proteccion.py`. Cada destinatario recibe únicamente lo que necesita con el nivel de protección correspondiente:
+Se generan con `notebooks/D_03_entregas.ipynb` a partir de `src/proteccion.py` (tests en
+`tests/test_proteccion.py`). Cada destinatario recibe solo lo que necesita:
 
-* **Prensa o web municipal (`output/entrega_prensa.csv` — subida al repo):**
-  * **Contenido:** tabla agregada por `carrera_id`, `sexo` y `categoria` con el número de participantes (69 filas; 5.317 de 5.390 participaciones, 98,65 %).
-  * **Técnica y motivo:** agregación (`groupby`), fusión de `SUB20` y `SUB23` en `SUB23_O_MENOR`, agrupación de `ESP` y `SIN_CATEGORIA` en `OTRAS`, supresión de celdas con menos de 5 personas y **supresión complementaria** cuando en un grupo `(carrera_id, sexo)` queda solo una celda suprimida, evitando deducirla por resta respecto al total de la carrera.
+| Destinatario | Fichero en `output/` | Contenido | Técnicas | ¿En el repositorio? |
+|---|---|---|---|---|
+| Prensa o web municipal | `entrega_prensa.csv` | Recuentos por carrera, sexo y categoría | Agregación, fusión de categorías, supresión de celdas pequeñas | Sí |
+| Equipo de investigación | `entrega_investigacion.csv` | Una fila por persona y carrera | Pseudonimización HMAC, generalización, cálculo de $k$ | No ($k = 1$) |
+| Organización del circuito | `entrega_organizacion.csv` y `LEEME_entrega_organizacion.txt` | Quién corrió cada carrera | Minimización y prohibición de reenvío | No |
 
-* **Equipo de investigación (`output/entrega_investigacion.csv` — NO subida al repo):**
-  * **Contenido:** tabla fila a fila con `codigo_persona` (HMAC-SHA256), `carrera_id`, `sexo`, `tramo_edad`, `tramo_tiempo` (tramos de 5 minutos), `tempo_marca` e `inscrito_circuito`. Se eliminan `nome`, `apelidos`, `dorsal`, puestos exactos y `orden` (redundante con `carrera_id`).
-  * **Cálculo de $k$ y decisión de no subir:** al incluir los cuasi-identificadores junto con el tiempo generalizado (`tramo_tiempo`), se obtiene **$k = 1$** (108 de 293 grupos con menos de 5 personas). Además, el `tempo_s` exacto puede cruzarse con clasificaciones públicas y el `codigo_persona` estable permite enlazar la trayectoria entre carreras. Como la issue indica subir esta entrega *"solo si k lo justifica"*, el valor bajo de $k$ justifica **no subir** el fichero al repositorio (queda bloqueado en `.gitignore`).
+### Prensa o web municipal
 
-* **Organización del circuito (`output/entrega_organizacion.csv` y `output/LEEME_entrega_organizacion.txt` — NO subidos al repo):**
-  * **Contenido:** listado de quién corrió cada prueba (`carrera_id`, `dorsal`, `nome`, `apelidos`; 5.390 filas) leyendo únicamente ficheros que cumplen `^carrera_\d+\.csv$` para evitar duplicar filas con `carrera_XX_limpia.csv`.
-  * **Justificación y confidencialidad:** aplica minimización de datos (sin tiempos, puestos ni categorías) para uso operativo interno. Tanto el CSV como `output/LEEME_entrega_organizacion.txt` están ignorados en Git y **no pueden reenviarse a terceros**.
+- **Datos:** `carrera_id`, `sexo`, `categoria` y `n_participantes` (69 filas; recogen 5.317 de las 5.390
+  participaciones, el 98,65 %).
+- **Técnicas:** agregación; `SUB20` y `SUB23` se fusionan en `SUB23_O_MENOR` y `ESP` y `SIN_CATEGORIA` en `OTRAS`;
+  se suprimen las celdas con menos de 5 personas; y si en una carrera y sexo queda una sola celda suprimida, se
+  suprime también la menor de las restantes (**supresión complementaria**).
+- **Por qué:** una nota de prensa solo necesita cifras. Una celda muy pequeña, o una única celda oculta que se
+  pueda deducir restando del total, permitiría señalar a personas concretas con las clasificaciones públicas.
+
+### Equipo de investigación
+
+- **Datos:** `codigo_persona`, `carrera_id`, `sexo`, `tramo_edad`, `tramo_tiempo`, `tempo_marca` e
+  `inscrito_circuito`.
+- **Técnicas:**
+  - **Pseudonimización:** `codigo_persona` es un HMAC-SHA256 con la clave del grupo. Permite estudiar la
+    evolución de una persona sin saber quién es.
+  - **Eliminación:** fuera nombre, apellidos, dorsal, puestos exactos (`posto`, `posto_sexo`, `posto_categoria`)
+    y `orden` (repite lo que dice `carrera_id`), porque con ellos se localiza a la persona en la clasificación
+    pública.
+  - **Generalización:** la categoría pasa a tramo de edad (`MENOR_23`, `SENIOR`, `MASTER_1_2`, `MASTER_3_4`,
+    `OTRAS`) y el tiempo en segundos a tramos de 5 minutos.
+- **Cálculo de $k$:** $k$ es el tamaño del grupo más pequeño de filas con los mismos cuasi-identificadores
+  (`carrera_id`, `sexo`, `tramo_edad`, `tramo_tiempo`). Con $k = 1$ hay al menos una fila única. Probamos dos
+  niveles de edad (el 2 solo distingue `MENOR_35`, `MASTER_35_MAS` y `OTRAS`) y cuatro anchos de tramo:
+
+  | Nivel de edad | Tramo de tiempo | $k$ | Grupos con menos de 5 personas |
+  |---|---|---|---|
+  | 1 | 5 min | 1 | 108 de 293 |
+  | 1 | 10 min | 1 | 57 de 176 |
+  | 1 | 15 min | 1 | 37 de 141 |
+  | 1 | 30 min | 1 | 24 de 104 |
+  | 2 | 5 min | 1 | 46 de 172 |
+  | 2 | 10 min | 1 | 31 de 103 |
+  | 2 | 15 min | 1 | 17 de 82 |
+  | 2 | 30 min | 1 | 13 de 58 |
+
+- **Decisión:** ninguna combinación sube de $k = 1$ y, además, el `codigo_persona` estable enlaza la trayectoria
+  de cada persona entre carreras. La entrega se genera en local (nivel 1, tramos de 5 minutos) y **no se sube al
+  repositorio** (está en `.gitignore`). Los datos siguen siendo personales (pseudonimizados, no anónimos).
+
+### Organización del circuito
+
+- **Datos necesarios:** `carrera_id` (en qué prueba), `dorsal` (identificador usado el día de la carrera) y
+  `nome` y `apelidos` (para resolver incidencias y reclamaciones). 5.390 filas.
+- **Datos que no se incluyen:** tiempos, puestos, sexo y categoría, porque no hacen falta para saber quién corrió.
+- **Técnica y motivo:** minimización. La organización necesita identificar a las personas, así que no se
+  pseudonimiza; se protege dando lo mínimo y limitando su uso.
+- **Confidencialidad:** es de uso interno y **no se puede reenviar a terceros**. El aviso acompaña al fichero en
+  `LEEME_entrega_organizacion.txt`. Ninguno de los dos se sube al repositorio.
 
 ## Partes opcionales
 
@@ -286,6 +334,13 @@ Generadas con `notebooks/D_03_entregas.ipynb` a partir de `src/proteccion.py`. C
 - **Fuente:** API histórica de **Open-Meteo** (`https://archive-api.open-meteo.com/v1/archive`, licencia CC BY 4.0) para las coordenadas de A Coruña (`43.3713, -8.3960`, zona horaria `Europe/Madrid`). Open-Meteo ofrece datos de un **modelo de reanálisis meteorológico** (no lecturas directas de una estación física concreta).
 - **Fecha de descarga:** `02/12/2026` (con caché local en `datos/raw/meteo/open_meteo_coruna.json`).
 - **Integración:** `tabla_carreiras()` en `src/integracion.py` une automáticamente `datos/externos/meteo.csv` por fecha al generar `datos/clean/carreiras.csv`.
+- **¿Influye la lluvia en la participación?** No se puede concluir. Con las 6 carreras, la correlación entre la
+  lluvia del día y el porcentaje de corredores por proba es casi nula (`r = -0,11`). Con la lluvia a la hora de
+  salida (`r = -0,66`), o quitando Torre de Hércules (`r = -0,93`), aparece un indicio, pero depende casi por
+  completo de una sola carrera (San Pedro de Visma).
+- **¿Influye la temperatura en los tiempos?** No se puede concluir. En las 5 carreras con distancia conocida,
+  el ritmo es algo más lento con más calor (`r = 0,54` con la temperatura máxima), pero las medianas varían muy
+  poco (5,30–5,52 min/km) y el recorrido pesa tanto o más que el tiempo atmosférico.
 
 ### O2 · San Silvestre da Coruña (`src/sansilvestre.py`, `notebooks/C_03_opcional_sansilvestre.ipynb`)
 
@@ -293,6 +348,21 @@ Generadas con `notebooks/D_03_entregas.ipynb` a partir de `src/proteccion.py`. C
 - **Fecha:** 31/12/2025. La web no la publica para 2025; se deduce de la ficha de 2026 (31/12/2026, 17:00) y de que la carrera es siempre el 31 de diciembre. Las 6 carreras del circuito son posteriores (la primera, 73 días después).
 - **Ligazón:** por nombre normalizado, con el mismo HMAC que el circuito (no hay clave común). Los nombres repetidos en la San Silvestre o de varias personas del circuito no se ligan (20 personas). El cruce de la categoría de la San Silvestre con la del circuito muestra muy pocos falsos positivos; los falsos negativos (nombres escritos distinto) no se pueden medir.
 - **Respuestas:** de 5.346 personas, **718 (13,4 %)** corrieron después alguna carrera del circuito y **461** se inscribieron. Vuelven más los hombres (14,8 % frente a 11,5 %) y los mayores (del 12,2 % en Sénior al 20,6 % en `VTD`).
+
+### O3 · Edición anterior (`src/comparacion.py`, `notebooks/A_04_opcional_edicion_anterior.ipynb`)
+
+- **Descarga:** edición 2025 (`edicion-58`, enlace «2025» del histórico de `/web/resultado/`) con el **mismo
+  scraper**, sin duplicar código: `descubrir_carreras(url_edicion, prefijo="ed2025_")` (el prefijo evita pisar
+  los ficheros de 2026). El formato de la web no ha cambiado. Comprobación de filas en
+  `docs/comprobacion_filas_ed2025.csv`.
+- **Ligazón:** se limpia con `limpiar_carrera` y se liga por **nombre normalizado** con el mismo HMAC, porque el
+  dorsal no se conserva de un año a otro. Se comparan las 6 carreras comunes (la 7.ª de 2026 no se ha corrido).
+- **Participación:** el perfil es casi igual. Hay un 1,9 % más de participaciones (5.290 → 5.390) con menos
+  personas distintas (2.605 → 2.440 códigos); las mujeres pasan del 33,9 % al 32,7 % de las participaciones.
+- **Quién repite:** 967 personas corren en las dos ediciones (37,6 % de las de 2025). Vuelven más los hombres
+  (42,8 %) que las mujeres (29,3 %), y más las categorías máster que la sénior.
+- **Tiempos:** en cinco carreras no cambian (mediana de la diferencia +1 s en 1.565 pares). La 6.ª (Ventorrillo)
+  se excluye porque el recorrido cambió: a las mismas personas el tiempo se les multiplica por 1,19.
 
 ### O4 · Clasificación del circuito (`notebooks/B_03_opcional_clasificacion.ipynb`)
 
@@ -303,13 +373,42 @@ Generadas con `notebooks/D_03_entregas.ipynb` a partir de `src/proteccion.py`. C
 
 ## Presentación
 
-_Pendiente_ (`presentacion/`).
+La presentación de la defensa, en PDF, está en la carpeta [`presentacion/`](presentacion/)
+(issue [#36](https://github.com/RAnteloR/p2-coruna-corre/issues/36)).
 
 ## Reparto del trabajo
 
-_Pendiente._
+| Persona | Parte base | Preguntas | Opcional |
+|---|---|---|---|
+| A ([RAnteloR](https://github.com/RAnteloR)) | Descarga común y extracción de carreras; README base y final; revisión de notebooks | 5, 6 y 7 | O3 Edición anterior |
+| B ([raquelccarreraA](https://github.com/raquelccarreraA)) | Contrato de columnas, regulamento, calidad y limpieza; README de calidad | 8 y 9 | O4 Clasificación |
+| C ([ilensf](https://github.com/ilensf)) | Normalización de nombres, HMAC, ligazón e integración; README de integración | 1 y 2 | O2 San Silvestre |
+| D ([carlosOvies-dev](https://github.com/carlosOvies-dev)) | Convenciones, legalidad, inscritos y cruce; entregas por destinatario | 3 y 4 | O1 Meteorología |
+
+### Issues y pull requests
+
+| Persona | Issues | Pull requests propias | Pull requests revisadas |
+|---|---|---|---|
+| A | [#3](https://github.com/RAnteloR/p2-coruna-corre/issues/3), [#7](https://github.com/RAnteloR/p2-coruna-corre/issues/7), [#11](https://github.com/RAnteloR/p2-coruna-corre/issues/11), [#15](https://github.com/RAnteloR/p2-coruna-corre/issues/15), [#20](https://github.com/RAnteloR/p2-coruna-corre/issues/20), [#23](https://github.com/RAnteloR/p2-coruna-corre/issues/23), [#24](https://github.com/RAnteloR/p2-coruna-corre/issues/24), [#36](https://github.com/RAnteloR/p2-coruna-corre/issues/36) | [#26](https://github.com/RAnteloR/p2-coruna-corre/pull/26), [#27](https://github.com/RAnteloR/p2-coruna-corre/pull/27), [#31](https://github.com/RAnteloR/p2-coruna-corre/pull/31), [#37](https://github.com/RAnteloR/p2-coruna-corre/pull/37), [#39](https://github.com/RAnteloR/p2-coruna-corre/pull/39), [#40](https://github.com/RAnteloR/p2-coruna-corre/pull/40), [#51](https://github.com/RAnteloR/p2-coruna-corre/pull/51) | [#30](https://github.com/RAnteloR/p2-coruna-corre/pull/30), [#34](https://github.com/RAnteloR/p2-coruna-corre/pull/34), [#38](https://github.com/RAnteloR/p2-coruna-corre/pull/38), [#43](https://github.com/RAnteloR/p2-coruna-corre/pull/43), [#44](https://github.com/RAnteloR/p2-coruna-corre/pull/44) (de D) |
+| B | [#4](https://github.com/RAnteloR/p2-coruna-corre/issues/4), [#9](https://github.com/RAnteloR/p2-coruna-corre/issues/9), [#12](https://github.com/RAnteloR/p2-coruna-corre/issues/12), [#16](https://github.com/RAnteloR/p2-coruna-corre/issues/16), [#21](https://github.com/RAnteloR/p2-coruna-corre/issues/21) | [#28](https://github.com/RAnteloR/p2-coruna-corre/pull/28), [#33](https://github.com/RAnteloR/p2-coruna-corre/pull/33), [#41](https://github.com/RAnteloR/p2-coruna-corre/pull/41), [#42](https://github.com/RAnteloR/p2-coruna-corre/pull/42), [#46](https://github.com/RAnteloR/p2-coruna-corre/pull/46), [#47](https://github.com/RAnteloR/p2-coruna-corre/pull/47), [#48](https://github.com/RAnteloR/p2-coruna-corre/pull/48) | [#26](https://github.com/RAnteloR/p2-coruna-corre/pull/26), [#27](https://github.com/RAnteloR/p2-coruna-corre/pull/27), [#31](https://github.com/RAnteloR/p2-coruna-corre/pull/31), [#37](https://github.com/RAnteloR/p2-coruna-corre/pull/37), [#39](https://github.com/RAnteloR/p2-coruna-corre/pull/39), [#40](https://github.com/RAnteloR/p2-coruna-corre/pull/40), [#51](https://github.com/RAnteloR/p2-coruna-corre/pull/51) (de A) |
+| C | [#5](https://github.com/RAnteloR/p2-coruna-corre/issues/5), [#10](https://github.com/RAnteloR/p2-coruna-corre/issues/10), [#13](https://github.com/RAnteloR/p2-coruna-corre/issues/13), [#17](https://github.com/RAnteloR/p2-coruna-corre/issues/17), [#22](https://github.com/RAnteloR/p2-coruna-corre/issues/22) | [#29](https://github.com/RAnteloR/p2-coruna-corre/pull/29), [#35](https://github.com/RAnteloR/p2-coruna-corre/pull/35), [#45](https://github.com/RAnteloR/p2-coruna-corre/pull/45), [#49](https://github.com/RAnteloR/p2-coruna-corre/pull/49), [#50](https://github.com/RAnteloR/p2-coruna-corre/pull/50) | [#28](https://github.com/RAnteloR/p2-coruna-corre/pull/28), [#33](https://github.com/RAnteloR/p2-coruna-corre/pull/33), [#41](https://github.com/RAnteloR/p2-coruna-corre/pull/41), [#42](https://github.com/RAnteloR/p2-coruna-corre/pull/42), [#46](https://github.com/RAnteloR/p2-coruna-corre/pull/46), [#47](https://github.com/RAnteloR/p2-coruna-corre/pull/47), [#48](https://github.com/RAnteloR/p2-coruna-corre/pull/48) (de B) |
+| D | [#6](https://github.com/RAnteloR/p2-coruna-corre/issues/6), [#8](https://github.com/RAnteloR/p2-coruna-corre/issues/8), [#14](https://github.com/RAnteloR/p2-coruna-corre/issues/14), [#18](https://github.com/RAnteloR/p2-coruna-corre/issues/18), [#19](https://github.com/RAnteloR/p2-coruna-corre/issues/19) | [#30](https://github.com/RAnteloR/p2-coruna-corre/pull/30), [#34](https://github.com/RAnteloR/p2-coruna-corre/pull/34), [#38](https://github.com/RAnteloR/p2-coruna-corre/pull/38), [#43](https://github.com/RAnteloR/p2-coruna-corre/pull/43), [#44](https://github.com/RAnteloR/p2-coruna-corre/pull/44) | [#29](https://github.com/RAnteloR/p2-coruna-corre/pull/29), [#35](https://github.com/RAnteloR/p2-coruna-corre/pull/35), [#45](https://github.com/RAnteloR/p2-coruna-corre/pull/45), [#49](https://github.com/RAnteloR/p2-coruna-corre/pull/49), [#50](https://github.com/RAnteloR/p2-coruna-corre/pull/50) (de C) |
+
+Cada tarea se hizo en su rama y entró en `main` por pull request aprobada por otra persona
+(A revisa a D, B a A, C a B y D a C; sobre el papel de la IA en las revisiones, ver [Uso de la IA](#uso-de-la-ia)). La presentación ([#36](https://github.com/RAnteloR/p2-coruna-corre/issues/36)) la preparamos entre todas las personas del grupo.
 
 ## Uso de la IA
+
+### Uso del grupo
+
+De manera grupal, la IA (**Claude Code**, de Anthropic, y **Gemini**, de Google) nos ha ayudado en la **elaboración del código** y nos ha hecho **algunas propuestas**.
+**Todas las decisiones las hemos tomado nosotros**, igual que la comprobación de si el resultado es correcto.
+En las **pull requests**, la revisión general la hacía la IA.
+
+### Persona A (descarga, edición anterior, preguntas 5 a 7 y README)
+
+- **README final:** se utilizó Claude Code (Anthropic) para reunir las secciones, contrastar las cifras con las
+  salidas de los notebooks y recopilar las issues y pull requests.
 
 ### Persona C (ligazón, integración y preguntas 1 y 2)
 
