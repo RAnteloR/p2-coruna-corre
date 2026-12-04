@@ -445,3 +445,15 @@ Se utilizó Claude Code (Anthropic) como herramienta de apoyo en tres tareas:
 - **Consulta de conceptos:** aclarar aspectos técnicos del enunciado que no estaban claros, como la
   pseudonimización con HMAC o la clave de persona de la figura 4.
 - **Asistencia en la programación:** apoyo en la escritura y depuración del código y de los tests.
+
+### Persona D (legalidad, inscritos, preguntas 3 y 4, entregas y O1)
+
+Se utilizó Gemini (Google) como herramienta de apoyo en las distintas tareas del proyecto:
+
+- **Convenciones y legalidad** ([#6](https://github.com/RAnteloR/p2-coruna-corre/issues/6)): apoyo en la estructuración de `docs/convenciones.md`, la sección legal del README y las funciones iniciales de `src/proteccion.py`.
+- **Lista de inscritos y cruce** ([#8](https://github.com/RAnteloR/p2-coruna-corre/issues/8)): apoyo en la programación y depuración de `src/inscritos.py`, `src/cruce.py` y sus tests.
+- **Meteorología, O1** ([#14](https://github.com/RAnteloR/p2-coruna-corre/issues/14)): apoyo en la integración de Open-Meteo (`src/meteorologia.py`) y en el análisis del notebook `D_04_opcional_meteorologia.ipynb`.
+- **Preguntas 3 y 4** ([#18](https://github.com/RAnteloR/p2-coruna-corre/issues/18)): apoyo en el cálculo de métricas y en la generación de las gráficas de `D_02_analisis_p3_p4.ipynb`.
+- **Entregas por destinatario** ([#19](https://github.com/RAnteloR/p2-coruna-corre/issues/19)): apoyo en la programación y depuración de las entregas en `src/proteccion.py`, el cálculo del $k$-anonimato y sus tests.
+- **Revisión de pull requests**: apoyo en la revisión de código, depuración de pruebas y redacción de comentarios.
+
