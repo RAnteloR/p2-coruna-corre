@@ -422,6 +422,20 @@ Se utilizó Claude Code (Anthropic) como herramienta de apoyo general en cada un
 - **README final** ([#24](https://github.com/RAnteloR/p2-coruna-corre/issues/24)): apoyo para reunir las secciones, contrastar las cifras con las salidas de
   los notebooks y recopilar las issues y pull requests.
 
+### Persona B (calidad y limpieza, preguntas 8 y 9 y O4)
+
+Se utilizó Claude Code (Anthropic) como herramienta de apoyo en cada una de sus tareas:
+
+- **Contrato de columnas y regulamento** ([#4](https://github.com/RAnteloR/p2-coruna-corre/issues/4)): apoyo para resumir el regulamento y pasar
+  categorías, distancias y puntuación a `datos/externos/`.
+- **Calidad y limpieza** ([#9](https://github.com/RAnteloR/p2-coruna-corre/issues/9)): apoyo en la programación de las funciones de limpieza y de sus tests.
+- **Preguntas 8 y 9** ([#16](https://github.com/RAnteloR/p2-coruna-corre/issues/16)): apoyo en el análisis y las gráficas, y en conceptos como el percentil
+  por sexo o la regresión a la media.
+- **Clasificación del circuito, O4** ([#12](https://github.com/RAnteloR/p2-coruna-corre/issues/12)): apoyo en el cálculo de la clasificación y la comparación
+  con la publicada.
+- **README de calidad** ([#21](https://github.com/RAnteloR/p2-coruna-corre/issues/21)): apoyo en la redacción.
+- **Revisión de pull requests** (de A): apoyo para revisar el código y redactar los comentarios.
+
 ### Persona C (ligazón, integración y preguntas 1 y 2)
 
 Se utilizó Claude Code (Anthropic) como herramienta de apoyo en tres tareas:
