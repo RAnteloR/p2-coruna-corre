@@ -403,7 +403,6 @@ Cada tarea se hizo en su rama y entró en `main` por pull request aprobada por o
 
 De manera grupal, la IA (**Claude Code**, de Anthropic, y **Gemini**, de Google) nos ha ayudado en la **elaboración del código** y nos ha hecho **algunas propuestas**.
 **Todas las decisiones las hemos tomado nosotros**, igual que la comprobación de si el resultado es correcto.
-En las **pull requests**, la revisión general la hacía la IA.
 
 ### Persona A (descarga, edición anterior, preguntas 5 a 7 y README)
 
